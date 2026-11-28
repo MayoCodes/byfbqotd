@@ -2,6 +2,26 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {PNG}=require('pngjs');const {pngLayout}=require('../lib/visual-layout.cjs');
 function image(label,width=40,height=78,ink={x:10,y:31,width:20,height:26}){return {label,url:'/question-assets/001bb74c/'+label.replace(/\D/g,'')+'-abcdef1234567890.png',width,height,ink};}
 const load=()=>import('../assets/content-format.js');
+test('research notes become separate hanging bullet items even when source newlines collapsed',async()=>{
+ const {formatQuestionContent}=await load();const q={subject:'English',options:[],images:[]};
+ for(const separator of ['\n',' ']){
+  const html=formatQuestionContent('While researching a topic, a student has taken the following notes:'+separator+'• First research finding that wraps across several lines.'+separator+'• Second finding.'+separator+'• Third finding.',q);
+  assert.equal((html.match(/role="listitem"/g)||[]).length,3);assert.match(html,/notes:<span class="question-notes" role="list">/);assert.doesNotMatch(html,/•/);assert.match(html,/Second finding\.<\/span>/);
+ }
+});
+test('notes preserve inline math, figures, escaping, and a separate trailing question',async()=>{
+ const {formatQuestionContent}=await load();const q={subject:'English',options:[],images:[image('Figure 1')]};
+ const html=formatQuestionContent('The following notes:\n• The model is $x^2$.\n• See [Figure 1] and <script>bad</script>.\n\nWhich finding supports the claim?',q);
+ assert.equal((html.match(/role="listitem"/g)||[]).length,2);assert.match(html,/class="katex"/);assert.match(html,/question-visual/);assert.match(html,/&lt;script&gt;/);assert.doesNotMatch(html,/<script>/);assert.match(html,/<\/span>\n\nWhich finding/);
+});
+test('list formatting does not reinterpret math bullets, negative lines, or ordinary prose',async()=>{
+ const {formatQuestionContent}=await load();const q={subject:'Math',options:[],images:[]};
+ for(const text of ['Compare $a • b • c$ with $x$.','- 5\n- 3','A bullet • symbol appears here.','An ordinary paragraph.'])assert.doesNotMatch(formatQuestionContent(text,q),/question-notes/);
+});
+test('line bullets and captured hyphen note lists render without duplicate markers',async()=>{
+ const {formatQuestionContent}=await load();const q={subject:'English',options:[],images:[]};
+ for(const text of ['Notes:\n- First note.\n- Second note.','• First note.\n• Second note.'])assert.equal((formatQuestionContent(text,q).match(/role="listitem"/g)||[]).length,2);
+});
 test('legacy inline variables remain in one sentence without figure cards, captions or forced line breaks',async()=>{const {formatQuestionContent,isMathImage}=await load();const q={subject:'Math',prompt:'The function\n[Figure 1]\nis defined by\n[Figure 2]\n, where\n[Figure 3]\nis positive. What is its value?',options:['[Figure 3]','2','3','4'],images:[image('Figure 1'),image('Figure 2',315,78,{x:10,y:18,width:296,height:43}),image('Figure 3')]};const html=formatQuestionContent(q.prompt,q);assert.equal(q.images.every(i=>isMathImage(i,q)),true);assert.doesNotMatch(html,/question-visual|<br|Figure [123]|\n/);assert.equal((html.match(/class="math-inline"/g)||[]).length,3);assert.match(html,/The function /);assert.match(html,/is defined by/);assert.match(html,/, where/);});
 test('numeric image answers are inline rather than figure cards',async()=>{const {formatQuestionContent}=await load();const q={subject:'Math',prompt:'Choose an answer.',options:['[Figure 1]'],images:[image('Figure 1')]};assert.match(formatQuestionContent(q.options[0],q),/math-inline/);assert.doesNotMatch(formatQuestionContent(q.options[0],q),/question-visual|Figure 1/);});
 test('actual graph images and English figures retain their diagram layout',async()=>{const {formatQuestionContent,isMathImage}=await load();const graph=image('Figure 1',600,500,{x:5,y:5,width:590,height:490});const q={subject:'Math',prompt:'[Figure 1]\n\nWhich graph is shown?',options:[],images:[graph]};assert.equal(isMathImage(graph,q),false);assert.match(formatQuestionContent(q.prompt,q),/question-visual/);const english={...q,subject:'English',images:[image('Figure 1')]};assert.equal(isMathImage(english.images[0],english),false);});

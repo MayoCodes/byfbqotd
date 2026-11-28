@@ -27,6 +27,24 @@ function imageMarkup(image,q,inline,interactive){
  }else math=`<img class="math-image-unmeasured" src="${escape(image.url)}" alt="Mathematical expression" style="height:${Number.isFinite(image.emHeight)?Math.min(image.emHeight,5):1.2}em" loading="eager">`;
  return inline?`<span class="math-inline">${math}</span>`:`<span class="math-image-display">${math}</span>`;
 }
+function formatNoteLists(text,render){
+ // Detect source bullets before escaping/rendering, never inside an equation.
+ const visible=text.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\n$]+\$/g,part=>' '.repeat(part.length));
+ const markers=[...visible.matchAll(/[•●▪‣][ \t]+/g)].filter(m=>m.index===0||/\s/.test(visible[m.index-1])).map(m=>({start:m.index,end:m.index+m[0].length,line:!visible.slice(visible.lastIndexOf('\n',m.index-1)+1,m.index).trim()}));
+ for(const m of visible.matchAll(/^[ \t]*[-*][ \t]+/gm))markers.push({start:m.index,end:m.index+m[0].length,line:true});
+ markers.sort((a,b)=>a.start-b.start);
+ if(!markers.length)return render(text);
+ const intro=text.slice(0,markers[0].start),notesIntro=/\bnotes?\s*:\s*$/i.test(intro);
+ if(!notesIntro&&markers.every(m=>!/[•●▪‣]/.test(visible[m.start])))return render(text);
+ if(markers.length<2&&!markers[0].line&&!notesIntro)return render(text);
+ // A lone minus sign or asterisk is not enough to identify a prose list.
+ if(markers.length<2&&!notesIntro&&!/[•●▪‣]/.test(visible[markers[0].start]))return render(text);
+ let tail='';
+ const items=markers.map((marker,i)=>{let item=text.slice(marker.end,markers[i+1]?.start??text.length);if(i===markers.length-1){const end=item.search(/\n[ \t]*\n/);if(end>=0){tail=item.slice(end);item=item.slice(0,end);}}return item.trim();});
+ // Spans keep the formatter valid in existing heading/paragraph containers.
+ // List roles and display:list-item provide proper accessible hanging bullets.
+ return render(intro.trimEnd())+'<span class="question-notes" role="list">'+items.map(item=>'<span class="question-note" role="listitem">'+render(item)+'</span>').join('')+'</span>'+render(tail);
+}
 export function formatQuestionContent(value,q){
  let text=String(value??''),images=(q.images||[]).filter(image=>isQuestionFigureURL(image.url)),inline=new Set();
  for(const image of images){
@@ -39,11 +57,13 @@ export function formatQuestionContent(value,q){
   const marker=token(image);text=text.split(marker).map((part,index,all)=>{if(index)part=part.replace(/^[ \t]*\n(?!\n)[ \t]*/,' ');if(index<all.length-1)part=part.replace(/(?<!\n)[ \t]*\n[ \t]*$/,' ');return part;}).join(marker);
  }
  text=text.replace(/[ \t]+([,.;:!?])/g,'$1');
- const pattern=/\[(Table|Figure) (\d+)\]/g;let html='',last=0;
- for(const match of text.matchAll(pattern)){
-  html+=formatMathText(text.slice(last,match.index),{paragraphs:mathQuestion(q)});
-  const image=images.find(image=>image.label===match[1]+' '+match[2]);
-  html+=image?imageMarkup(image,q,inline.has(image.label),!(q.options||[]).includes(value)):escape(match[0]);last=match.index+match[0].length;
- }
- return html+formatMathText(text.slice(last),{paragraphs:mathQuestion(q)});
+ return formatNoteLists(text,part=>{
+  const pattern=/\[(Table|Figure) (\d+)\]/g;let html='',last=0;
+  for(const match of part.matchAll(pattern)){
+   html+=formatMathText(part.slice(last,match.index),{paragraphs:mathQuestion(q)});
+   const image=images.find(image=>image.label===match[1]+' '+match[2]);
+   html+=image?imageMarkup(image,q,inline.has(image.label),!(q.options||[]).includes(value)):escape(match[0]);last=match.index+match[0].length;
+  }
+  return html+formatMathText(part.slice(last),{paragraphs:mathQuestion(q)});
+ });
 }
