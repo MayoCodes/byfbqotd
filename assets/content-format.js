@@ -57,7 +57,26 @@ export function formatQuestionContent(value,q){
   const marker=token(image);text=text.split(marker).map((part,index,all)=>{if(index)part=part.replace(/^[ \t]*\n(?!\n)[ \t]*/,' ');if(index<all.length-1)part=part.replace(/(?<!\n)[ \t]*\n[ \t]*$/,' ');return part;}).join(marker);
  }
  text=text.replace(/[ \t]+([,.;:!?])/g,'$1');
- return formatNoteLists(text,part=>{
+ // Preserve inferred source underlines separately from personal highlights.
+ // Internal tokens survive safe text/math rendering; source text containing a
+ // token is never interpreted as markup.
+ const open='\uE000SOURCE_UNDERLINE_OPEN\uE001',close='\uE000SOURCE_UNDERLINE_CLOSE\uE001';
+ let annotated=false;
+ if(!text.includes(open)&&!text.includes(close)){
+  const ranges=[];
+  for(const entry of Array.isArray(q.sourceUnderlines)?q.sourceUnderlines:[]){
+   if(!['passage','prompt'].includes(entry.field)||value!==q[entry.field]||typeof entry.text!=='string')continue;
+   const needle=normalizeCapturedCurrency(entry.text).replace(/[ \t]+([,.;:!?])/g,'$1'),start=text.indexOf(needle);
+   if(!needle||start<0||text.indexOf(needle,start+1)>=0)continue;
+   ranges.push({start,end:start+needle.length});
+  }
+  ranges.sort((a,b)=>a.start-b.start);
+  if(ranges.length&&!ranges.some((r,i)=>i&&r.start<ranges[i-1].end)){
+   for(const range of ranges.reverse())text=text.slice(0,range.start)+open+text.slice(range.start,range.end)+close+text.slice(range.end);
+   annotated=true;
+  }
+ }
+ const html=formatNoteLists(text,part=>{
   const pattern=/\[(Table|Figure) (\d+)\]/g;let html='',last=0;
   for(const match of part.matchAll(pattern)){
    html+=formatMathText(part.slice(last,match.index),{paragraphs:mathQuestion(q)});
@@ -66,4 +85,5 @@ export function formatQuestionContent(value,q){
   }
   return html+formatMathText(part.slice(last),{paragraphs:mathQuestion(q)});
  });
+ return annotated?html.split(open).join('<span class="question-source-underline">').split(close).join('</span>'):html;
 }

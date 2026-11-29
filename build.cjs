@@ -15,6 +15,8 @@ const testBank=mergeCaptures({questions:[]},testCaptures);
 require('./lib/visual-layout.cjs').addVisualLayout(testBank,testCaptures,relative=>fs.readFileSync(path.join(__dirname,relative)));
 const testCatalog=require('./lib/test-catalog.cjs').buildTestCatalog(testCaptures,testBank.questions);
 require('./lib/visual-layout.cjs').addVisualLayout(bank,captures,relative=>fs.readFileSync(path.join(__dirname,relative)));
+const readingUnderlines=JSON.parse(fs.readFileSync(path.join(__dirname,'data/reading-underlines.json'),'utf8'));
+for(const questions of [bank,testBank])require('./lib/reading-underlines.cjs').addReadingUnderlines(questions,readingUnderlines);
 fs.mkdirSync(output,{recursive:true});
 fs.copyFileSync(path.join(__dirname,'index.html'),path.join(output,'index.html'));
 fs.cpSync(path.join(__dirname,'assets'),path.join(output,'assets'),{recursive:true});

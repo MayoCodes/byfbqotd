@@ -152,3 +152,7 @@ Teachers can open **Assigned practice sets** in a selected classroom to preview 
 Teacher question previews hide the answer and explanation until **Show answer & explanation** is switched on. Moving to another question resets it to hidden.
 
 Trig prompt repairs are documented in `docs/trig-repair-audit.json`: each replacement records the original text, restored formula, and verbatim evidence from the capture’s saved explanation. The build also removes the scraped zero/official-answer suffix from student-produced prompts, including prompts ending in instructions or unit notes; grading keys and genuine diagrams are preserved.
+
+### Restored reading underlines
+
+`data/reading-underlines.json` records 144 spans across all 141 current questions whose prompts refer to underlining (113 bank questions and 28 practice-test questions). These spans were inferred from each correct answer and saved explanation at the owner’s request; they are not presented as source-verified original boundaries. The record retains the rationale for review. The build attaches only the passage/phrase metadata needed for display and validates exact, unique text matches. The shared formatter renders the spans in the question bank, teacher previews, assignments, test-taking screens, and results. Permanent question underlines are independent of personal highlighting.
