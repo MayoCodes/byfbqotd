@@ -29,9 +29,15 @@ function normalizeMathSource(tex){
 }
 // Only source-delimited equations are interpreted. All surrounding question text
 // stays escaped, and TeX cannot insert external links, HTML, or remote images.
+export function normalizeCapturedCurrency(value){
+ // Captured currency sometimes has an inline-math wrapper around its literal
+ // dollar sign: $$45$ instead of \$45. Match only the unbalanced numeric form;
+ // valid $45$, $$45$$, and escaped dollar signs remain untouched.
+ return String(value??'').replace(/(?<![\\$])\$\$(-?\d[\d,]*(?:\.\d+)?)\$(?!\$)/g,(_,amount)=>'\\$'+amount);
+}
 export function formatMathText(value,{paragraphs=false}={}){
   const plain=value=>{const safe=escape(value).replace(/\\\$/g,'$');return paragraphs?safe.replace(/\n{2,}/g,'<br><br>').replace(/\n/g,' '):safe;};
-  const text=String(value??''),pattern=/(?<!\\)(\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\n$]+?)\$(?!\d))/g;
+  const text=normalizeCapturedCurrency(value),pattern=/(?<!\\)(\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\n$]+?)\$(?!\d))/g;
   let html='',last=0;
   for(const match of text.matchAll(pattern)){
     html+=plain(text.slice(last,match.index));

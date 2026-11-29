@@ -2,6 +2,10 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {PNG}=require('pngjs');const {pngLayout}=require('../lib/visual-layout.cjs');
 function image(label,width=40,height=78,ink={x:10,y:31,width:20,height:26}){return {label,url:'/question-assets/001bb74c/'+label.replace(/\D/g,'')+'-abcdef1234567890.png',width,height,ink};}
 const load=()=>import('../assets/content-format.js');
+test('captured currency in inline notes cannot consume another bullet',async()=>{
+ const {formatQuestionContent}=await load();const html=formatQuestionContent('Notes: • First price is $$45$. • Second price is $$8$.',{subject:'English',options:[],images:[]});
+ assert.equal((html.match(/role="listitem"/g)||[]).length,2);assert.match(html,/price is \$45\./);assert.match(html,/price is \$8\./);assert.doesNotMatch(html,/katex-error/);
+});
 test('research notes become separate hanging bullet items even when source newlines collapsed',async()=>{
  const {formatQuestionContent}=await load();const q={subject:'English',options:[],images:[]};
  for(const separator of ['\n',' ']){

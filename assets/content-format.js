@@ -1,4 +1,4 @@
-import {formatMathText} from './math-format.js';
+import {formatMathText,normalizeCapturedCurrency} from './math-format.js';
 import {isQuestionFigureURL} from './figure-viewer.js';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token=image=>'['+image.label+']';
@@ -29,7 +29,7 @@ function imageMarkup(image,q,inline,interactive){
 }
 function formatNoteLists(text,render){
  // Detect source bullets before escaping/rendering, never inside an equation.
- const visible=text.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\n$]+\$/g,part=>' '.repeat(part.length));
+ const visible=text.replace(/(?<!\\)(?:\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\n$]+\$(?!\d))/g,part=>' '.repeat(part.length));
  const markers=[...visible.matchAll(/[•●▪‣][ \t]+/g)].filter(m=>m.index===0||/\s/.test(visible[m.index-1])).map(m=>({start:m.index,end:m.index+m[0].length,line:!visible.slice(visible.lastIndexOf('\n',m.index-1)+1,m.index).trim()}));
  for(const m of visible.matchAll(/^[ \t]*[-*][ \t]+/gm))markers.push({start:m.index,end:m.index+m[0].length,line:true});
  markers.sort((a,b)=>a.start-b.start);
@@ -46,7 +46,7 @@ function formatNoteLists(text,render){
  return render(intro.trimEnd())+'<span class="question-notes" role="list">'+items.map(item=>'<span class="question-note" role="listitem">'+render(item)+'</span>').join('')+'</span>'+render(tail);
 }
 export function formatQuestionContent(value,q){
- let text=String(value??''),images=(q.images||[]).filter(image=>isQuestionFigureURL(image.url)),inline=new Set();
+ let text=normalizeCapturedCurrency(value),images=(q.images||[]).filter(image=>isQuestionFigureURL(image.url)),inline=new Set();
  for(const image of images){
   if(!isMathImage(image,q))continue;
   const inSentence=[q.prompt,q.passage,q.explanation].some(field=>field===value&&hasProse(field,image));

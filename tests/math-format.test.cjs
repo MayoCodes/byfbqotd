@@ -6,6 +6,19 @@ test('display equations are distinguished from inline equations',async()=>{const
 test('unsafe HTML and TeX commands cannot insert scripts or links',async()=>{const {formatMathText}=await format();const html=formatMathText(String.raw`<script>alert(1)</script> $\href{javascript:alert(1)}{x}$`);assert.doesNotMatch(html,/<script|<a\s|href="javascript/i);assert.match(html,/&lt;script&gt;/);});
 test('malformed math remains readable instead of crashing the question',async()=>{const {formatMathText}=await format();assert.doesNotThrow(()=>formatMathText('$\\frac{$'));assert.match(formatMathText('$\\frac{$'),/katex-error/);});
 test('ordinary currency remains plain text',async()=>{const {formatMathText}=await format();assert.equal(formatMathText('A ticket costs $5 and lunch costs $10.'),'A ticket costs $5 and lunch costs $10.');assert.equal(formatMathText(String.raw`A ticket costs \$5.`),'A ticket costs $5.');});
+test('malformed captured dollar amounts stay inline and do not swallow prose',async()=>{
+ const {formatMathText,normalizeCapturedCurrency}=await format();
+ assert.equal(formatMathText('An account containing $$45$ receives $$0.12$ every day.'),'An account containing $45 receives $0.12 every day.');
+ assert.equal(formatMathText('A price of $$1,500.50$ or $$-12$.'),'A price of $1,500.50 or $-12.');
+ for(const text of ['$45$','$$45$$',String.raw`\$45`])assert.equal(normalizeCapturedCurrency(text),text);
+ assert.match(formatMathText('$$45$$'),/katex-display/);assert.match(formatMathText('$45$'),/class="katex"/);
+});
+test('reported savings question keeps currency and its actual equations intact',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),{formatMathText}=await format();
+ const q=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/test-captures/11a020e99d95a15ee82856fa10202bb3.json'),'utf8'));
+ const html=formatMathText(q.prompt);assert.doesNotMatch(html,/katex-error|katex-display/);assert.match(html,/containing \$45 receives an automatic deposit of \$0\.12 every /);assert.match(html,/<mi>b<\/mi>/);
+ assert.match(formatMathText(q.choices.B),/<mi>b<\/mi>/);assert.doesNotMatch(formatMathText(q.explanation),/katex-error/);
+});
 test('subscripts, radicals, summations, and matrices render as structured notation',async()=>{const {formatMathText}=await format();const html=formatMathText(String.raw`$$x_{n+1}=\sqrt{x_n^2+1}+\sum_{i=1}^{3}i\quad\begin{pmatrix}1&2\\3&4\end{pmatrix}$$`);assert.match(html,/<msub>/);assert.match(html,/<msqrt>/);assert.match(html,/<msubsup>/);assert.match(html,/<mtable/);assert.match(html,/katex-display/);});
 test('ordinary variables use the italic math alphabet while numerals remain upright',async()=>{const {formatMathText}=await format();const html=formatMathText('$x_1+2=5$');assert.match(html,/mathnormal/);assert.match(html,/<mi>x<\/mi>/);assert.match(html,/<mn>2<\/mn>/);});
 test('diagram viewer accepts only built question assets',async()=>{const {isQuestionFigureURL}=await import('../assets/figure-viewer.js');assert.equal(isQuestionFigureURL('/question-assets/abcdef12/1-ab12cd34.png'),true);for(const url of ['javascript:alert(1)','https://example.com/graph.png','/question-assets/../private.png',null])assert.equal(isQuestionFigureURL(url),false);});
