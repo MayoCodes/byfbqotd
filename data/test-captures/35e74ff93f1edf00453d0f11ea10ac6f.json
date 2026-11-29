@@ -10,7 +10,7 @@
   "difficulty": "Medium",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "Triangle $PQR$ is similar to triangle $XYZ$, where angle $P$ corresponds to angle $X$ and angle $R$ corresponds to angle $Z$. Angles $R$ and $Z$ are right angles. If $P = \\frac{(15)}{8}$, what is the value of $X$?",
+  "prompt": "Triangle $PQR$ is similar to triangle $XYZ$, where angle $P$ corresponds to angle $X$ and angle $R$ corresponds to angle $Z$. Angles $R$ and $Z$ are right angles. If $\\tan P = \\frac{(15)}{8}$, what is the value of $\\sin X$?",
   "choices": {
     "A": "$\\frac{(15)}{(17)}$",
     "B": "$\\frac{8}{(17)}$",

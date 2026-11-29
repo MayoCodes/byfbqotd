@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Student-produced response",
   "passage": "",
-  "prompt": "[Figure 1]\n\nIn the right triangle shown, what is the value of $( x)^{2} + ( x)^{2} + x \\times x$?",
+  "prompt": "[Figure 1]\n\nIn the right triangle shown, what is the value of $(\\sin x)^{2} + (\\cos x)^{2} + \\tan x \\times \\cos x$?",
   "choices": {},
   "correctAnswer": "1.564; 1.565",
   "explanation": "The correct answer is $1.565$ (or $1.564$). By the Pythagorean identity, $(\\sin x)^2 + (\\cos x)^2 = 1$. For the second part, $\\tan x \\cdot \\cos x = \\frac{\\sin x}{\\cos x} \\cdot \\cos x = \\sin x$. From the triangle, $\\sin x = \\frac{48}{85}$. Therefore, $(\\sin x)^2 + (\\cos x)^2 + \\tan x \\cdot \\cos x = 1 + \\sin x = 1 + \\frac{48}{85} = \\frac{85}{85} + \\frac{48}{85} = \\frac{133}{85} = 1.5647$. Note that 1.564 and 1.565 are examples of ways to enter a correct answer.",

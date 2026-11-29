@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Student-produced response",
   "passage": "",
-  "prompt": "[Figure 1]\n\nIn triangle $MNP$ above, point $K$ (not shown) lies on $MP$. What is the value of $( MNK) - ( KNP)$?\n\n$$0$$",
+  "prompt": "[Figure 1]\n\nIn triangle $MNP$ above, point $K$ (not shown) lies on $MP$. What is the value of $\\cos(\\angle MNK) - \\sin(\\angle KNP)$?\n\n$$0$$",
   "choices": {},
   "correctAnswer": "$0$",
   "explanation": "The correct answer is $0$. Regardless of where point $K$ lies on $\\overline{MP}$, the sum of the measures of $\\angle MNK$ and $\\angle KNP$ equals the measure of $\\angle MNP$, which is $90 ^\\circ$. Thus, $\\angle MNK$ and $\\angle KNP$ are complementary angles. Since the cosine of an angle equals the sine of its complementary angle, $\\cos(\\angle MNK) = \\sin(\\angle KNP)$. Therefore, $\\cos(\\angle MNK) - \\sin(\\angle KNP) = 0$.",

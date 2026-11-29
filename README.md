@@ -150,3 +150,5 @@ Reading questions in the question bank and test/assignment runner always allow s
 Teachers can open **Assigned practice sets** in a selected classroom to preview every question (including formatted math, answer choices, and optional answer/explanation) or choose **Try practice set**. Teacher practice uses the original question order and timing without creating a student submission or grade. In Assignment activity, each question number also opens the exact question from the selected student session.
 
 Teacher question previews hide the answer and explanation until **Show answer & explanation** is switched on. Moving to another question resets it to hidden.
+
+Trig prompt repairs are documented in `docs/trig-repair-audit.json`: each replacement records the original text, restored formula, and verbatim evidence from the capture’s saved explanation. The build also removes the scraped zero/official-answer suffix from student-produced prompts, including prompts ending in instructions or unit notes; grading keys and genuine diagrams are preserved.

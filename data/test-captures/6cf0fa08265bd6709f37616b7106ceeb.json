@@ -10,7 +10,7 @@
   "difficulty": "Medium",
   "format": "Student-produced response",
   "passage": "",
-  "prompt": "[Figure 1]\n\nIn triangle $MNP$, $x^° = \\frac{(40)}{(41)}$. What is the length of $MN$?",
+  "prompt": "[Figure 1]\n\nIn triangle $MNP$, $\\cos x^{\\circ} = \\frac{(40)}{(41)}$. What is the length of $MN$?",
   "choices": {},
   "correctAnswer": "$$9$$",
   "explanation": "The correct answer is $9$. In a right triangle, $\\cos(\\text{angle}) = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$. From the diagram, triangle $MNP$ has a right angle at vertex $N$, the hypotenuse $\\overline{MP}$ has length $41$, and angle $x^{\\circ}$ is at vertex $P$. The side adjacent to angle $x^{\\circ}$ is $\\overline{NP}$, so $\\cos x^{\\circ} = \\frac{NP}{41} = \\frac{40}{41}$, giving $NP = 40$. To find $\\overline{MN}$, use the Pythagorean theorem: $MN^2 + NP^2 = MP^2$. Substituting: $MN^2 + 40^2 = 41^2$, which gives $MN^2 + 1600 = 1681$. Solving: $MN^2 = 81$, so $MN = 9$.",

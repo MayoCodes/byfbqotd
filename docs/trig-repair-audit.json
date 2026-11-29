@@ -1,0 +1,418 @@
+[
+  {
+    "id": "d80104f4",
+    "before": "$P$?",
+    "after": "$\\tan P$?",
+    "evidence": "\\tan P",
+    "file": "data/captures/d80104f4.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "cdfd2043",
+    "before": "$(y)$",
+    "after": "$\\cos(y)$",
+    "evidence": "\\cos(y)",
+    "file": "data/captures/cdfd2043.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "93adfe03",
+    "before": "$\\frac{( P)}{( Q)} = 1$",
+    "after": "$\\frac{\\cos P}{\\sin Q} = 1$",
+    "evidence": "\\frac{\\cos P}{\\sin Q} = 1",
+    "file": "data/captures/93adfe03.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "4ba4b11f",
+    "before": "$R =",
+    "after": "$\\cos R =",
+    "evidence": "\\cos R",
+    "file": "data/captures/4ba4b11f.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "1c5c6404",
+    "before": "$B$?",
+    "after": "$\\sin B$?",
+    "evidence": "\\sin B",
+    "file": "data/captures/1c5c6404.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "3fc9ccaf",
+    "before": "$(J)$",
+    "after": "$\\sin(J)$",
+    "evidence": "\\sin(J)",
+    "file": "data/captures/3fc9ccaf.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "3fc9ccaf",
+    "before": "$(K)$",
+    "after": "$\\cos(K)$",
+    "evidence": "\\cos(K)",
+    "file": "data/captures/3fc9ccaf.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "551e8935",
+    "before": "$P =",
+    "after": "$\\cos P =",
+    "evidence": "\\cos P",
+    "file": "data/captures/551e8935.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "256e1abb",
+    "before": "$\\frac{(305\\pi )}{4}$",
+    "after": "$\\sin\\left(\\frac{305\\pi}{4}\\right)$",
+    "evidence": "\\sin\\left(\\frac{305\\pi}{4}\\right)",
+    "file": "data/captures/256e1abb.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "88e665fe",
+    "before": "$R$?",
+    "after": "$\\tan R$?",
+    "evidence": "\\tan R",
+    "file": "data/captures/88e665fe.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "77880511",
+    "before": "$\\frac{( t)}{( t)}$",
+    "after": "$\\frac{\\cos t}{\\sin t}$",
+    "evidence": "\\frac{\\cos t}{\\sin t}",
+    "file": "data/captures/77880511.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "ada679fb",
+    "before": "$(J)",
+    "after": "$\\tan(J)",
+    "evidence": "\\tan\\left(J\\right)",
+    "file": "data/captures/ada679fb.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "ada679fb",
+    "before": "$(N)$",
+    "after": "$\\tan(N)$",
+    "evidence": "\\tan\\left(N\\right)",
+    "file": "data/captures/ada679fb.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "933bb46f",
+    "before": "$A =",
+    "after": "$\\sin A =",
+    "evidence": "\\sin A",
+    "file": "data/captures/933bb46f.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "88a18f86",
+    "before": "$k 41 ^°$",
+    "after": "$k\\tan 41^{\\circ}$",
+    "evidence": "k \\tan 41 ^\\circ",
+    "file": "data/captures/88a18f86.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "e6971582",
+    "before": "$b ^°$?",
+    "after": "$\\tan b^{\\circ}$?",
+    "evidence": "\\tan b ^\\circ",
+    "file": "data/captures/e6971582.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "f4285f54",
+    "before": "$(M)$",
+    "after": "$\\sin(M)$",
+    "evidence": "\\sin(M)",
+    "file": "data/captures/f4285f54.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "f4285f54",
+    "before": "$(N)$",
+    "after": "$\\cos(N)$",
+    "evidence": "\\cos(N)",
+    "file": "data/captures/f4285f54.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "7a8a85be",
+    "before": "$\\frac{(77\\pi )}{3}$",
+    "after": "$\\tan\\left(\\frac{77\\pi}{3}\\right)$",
+    "evidence": "\\tan\\left(\\frac{77\\pi}{3}\\right)",
+    "file": "data/captures/7a8a85be.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "2877d4f3",
+    "before": "$y ^°$?",
+    "after": "$\\tan y^{\\circ}$?",
+    "evidence": "\\tan y ^\\circ",
+    "file": "data/captures/2877d4f3.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "be100576",
+    "before": "$A$?",
+    "after": "$\\cos A$?",
+    "evidence": "\\cos A",
+    "file": "data/captures/be100576.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "21f43afc",
+    "before": "$P$?",
+    "after": "$\\tan P$?",
+    "evidence": "\\tan P",
+    "file": "data/captures/21f43afc.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "497d42df",
+    "before": "$(M) = (N)$",
+    "after": "$\\cos(M) = \\sin(N)$",
+    "evidence": "\\cos\\left(M\\right) = \\sin\\left(N\\right)",
+    "file": "data/captures/497d42df.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "0a10b477",
+    "before": "$P$?",
+    "after": "$\\sin P$?",
+    "evidence": "\\sin P",
+    "file": "data/captures/0a10b477.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "52ee9556",
+    "before": "$y ^°$?",
+    "after": "$\\sin y^{\\circ}$?",
+    "evidence": "\\sin y ^\\circ",
+    "file": "data/captures/52ee9556.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "09d87293",
+    "before": "$P$?",
+    "after": "$\\sin P$?",
+    "evidence": "\\sin P",
+    "file": "data/captures/09d87293.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "4c0ee356",
+    "before": "$A$?",
+    "after": "$\\sin A$?",
+    "evidence": "\\sin A",
+    "file": "data/captures/4c0ee356.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "43be41f8",
+    "before": "$B$?",
+    "after": "$\\sin B$?",
+    "evidence": "\\sin B",
+    "file": "data/captures/43be41f8.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "9e68efd4",
+    "before": "$(B)",
+    "after": "$\\cos(B)",
+    "evidence": "\\cos(B)",
+    "file": "data/captures/9e68efd4.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "9e68efd4",
+    "before": "$(C)$",
+    "after": "$\\cos(C)$",
+    "evidence": "\\cos(C)",
+    "file": "data/captures/9e68efd4.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "202350f6",
+    "before": "$J =",
+    "after": "$\\tan J =",
+    "evidence": "\\tan J",
+    "file": "data/captures/202350f6.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "202350f6",
+    "before": "$P$?",
+    "after": "$\\sin P$?",
+    "evidence": "\\sin P",
+    "file": "data/captures/202350f6.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "cd3eff89",
+    "before": "$J$?",
+    "after": "$\\sin J$?",
+    "evidence": "\\sin J",
+    "file": "data/captures/cd3eff89.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "fde2e6ea",
+    "before": "$( MNK) - ( KNP)$",
+    "after": "$\\cos(\\angle MNK) - \\sin(\\angle KNP)$",
+    "evidence": "\\cos(\\angle MNK) - \\sin(\\angle KNP)",
+    "file": "data/captures/fde2e6ea.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "4787f08c",
+    "before": "$B =",
+    "after": "$\\sin B =",
+    "evidence": "\\sin B",
+    "file": "data/captures/4787f08c.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "dd653302",
+    "before": "$Q =",
+    "after": "$\\tan Q =",
+    "evidence": "\\tan Q",
+    "file": "data/captures/dd653302.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "6320abe6",
+    "before": "$36\\pi$?",
+    "after": "$\\cos 36\\pi$?",
+    "evidence": "\\cos 36\\pi",
+    "file": "data/captures/6320abe6.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "d306e9d9",
+    "before": "$(P)",
+    "after": "$\\sin(P)",
+    "evidence": "\\sin(P)",
+    "file": "data/captures/d306e9d9.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "d306e9d9",
+    "before": "$(S)$",
+    "after": "$\\sin(S)$",
+    "evidence": "\\sin(S)",
+    "file": "data/captures/d306e9d9.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "15abf69e2236883a6564388a61ec1a95",
+    "before": "$Q =",
+    "after": "$\\tan Q =",
+    "evidence": "\\tan Q",
+    "file": "data/test-captures/15abf69e2236883a6564388a61ec1a95.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "94c7ccc2c53bd238d250203e071702b1",
+    "before": "$D$?",
+    "after": "$\\tan D$?",
+    "evidence": "\\tan D",
+    "file": "data/test-captures/94c7ccc2c53bd238d250203e071702b1.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "842ba29ba1ce42c654d402bd0116b1ae",
+    "before": "$( x)^{2} + ( x)^{2} + x \\times x$",
+    "after": "$(\\sin x)^{2} + (\\cos x)^{2} + \\tan x \\times \\cos x$",
+    "evidence": "(\\sin x)^2 + (\\cos x)^2 + \\tan x \\cdot \\cos x",
+    "file": "data/test-captures/842ba29ba1ce42c654d402bd0116b1ae.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "30fd544ae5af1db14e4798e4b0c52518",
+    "before": "$A =",
+    "after": "$\\sin A =",
+    "evidence": "\\sin A",
+    "file": "data/test-captures/30fd544ae5af1db14e4798e4b0c52518.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "6cf0fa08265bd6709f37616b7106ceeb",
+    "before": "$x^° =",
+    "after": "$\\cos x^{\\circ} =",
+    "evidence": "\\cos x^{\\circ}",
+    "file": "data/test-captures/6cf0fa08265bd6709f37616b7106ceeb.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "fc84011cde7a2f5c0b16109b51f345c1",
+    "before": "$R$?",
+    "after": "$\\tan R$?",
+    "evidence": "\\tan R",
+    "file": "data/test-captures/fc84011cde7a2f5c0b16109b51f345c1.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "35e74ff93f1edf00453d0f11ea10ac6f",
+    "before": "$P =",
+    "after": "$\\tan P =",
+    "evidence": "\\tan P",
+    "file": "data/test-captures/35e74ff93f1edf00453d0f11ea10ac6f.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "35e74ff93f1edf00453d0f11ea10ac6f",
+    "before": "$X$?",
+    "after": "$\\sin X$?",
+    "evidence": "\\sin X",
+    "file": "data/test-captures/35e74ff93f1edf00453d0f11ea10ac6f.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "1239c2bff1ceed62cd56b26f0db7858f",
+    "before": "$C$?",
+    "after": "$\\sin C$?",
+    "evidence": "\\sin C",
+    "file": "data/test-captures/1239c2bff1ceed62cd56b26f0db7858f.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "4f45a4f20ba1d17c2703d0d466798ce2",
+    "before": "$r^° =",
+    "after": "$\\cos r^{\\circ} =",
+    "evidence": "\\cos r^{\\circ}",
+    "file": "data/test-captures/4f45a4f20ba1d17c2703d0d466798ce2.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "bded9e326d2c73b1688290c0efac2010",
+    "before": "$\\theta ^°$",
+    "after": "$\\tan \\theta^{\\circ}$",
+    "evidence": "\\tan \\theta^{\\circ}",
+    "file": "data/test-captures/bded9e326d2c73b1688290c0efac2010.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "c3cdb617896fad0a253ac5aa1d3d088e",
+    "before": "$( A)( C) + ( A)( C)$",
+    "after": "$(\\sin A)(\\cos C) + (\\cos A)(\\sin C)$",
+    "evidence": "(\\sin A)(\\cos C) + (\\cos A)(\\sin C)",
+    "file": "data/test-captures/c3cdb617896fad0a253ac5aa1d3d088e.json",
+    "evidenceField": "explanation"
+  },
+  {
+    "id": "2ccbc9acf8a94aec39a674dad93fd105",
+    "before": "$x$?",
+    "after": "$\\sin x$?",
+    "evidence": "\\sin x",
+    "file": "data/test-captures/2ccbc9acf8a94aec39a674dad93fd105.json",
+    "evidenceField": "explanation"
+  }
+]

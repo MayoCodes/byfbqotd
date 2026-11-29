@@ -10,7 +10,7 @@
   "difficulty": "Medium",
   "format": "Student-produced response",
   "passage": "",
-  "prompt": "[Figure 1]\n\nIn triangle $PQR$, $r^° = \\frac{3}{5}$. What is the length of $QR$?",
+  "prompt": "[Figure 1]\n\nIn triangle $PQR$, $\\cos r^{\\circ} = \\frac{3}{5}$. What is the length of $QR$?",
   "choices": {},
   "correctAnswer": "$$18$$",
   "explanation": "The correct answer is $18$. In the right triangle $PQR$ with the right angle at vertex $Q$, the hypotenuse $PR$ has length $30$, and angle $r^{\\circ}$ is located at vertex $R$. The cosine of an angle in a right triangle is defined as the ratio of the length of the adjacent side to the length of the hypotenuse. Since angle $r^{\\circ}$ is at vertex $R$, the side adjacent to this angle is $\\overline{QR}$, and the hypotenuse is $\\overline{PR}$. Therefore, $\\cos r^{\\circ} = \\frac{QR}{PR}$. Substituting the given value: $\\frac{3}{5} = \\frac{QR}{30}$. Multiplying both sides by $30$ gives $QR = 30 \\times \\frac{3}{5} = \\frac{90}{5} = 18$. Thus, the length of $\\overline{QR}$ is $18$.",
