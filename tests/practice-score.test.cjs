@@ -1,5 +1,23 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 function fixture(){const map=new Map(),answers={},modules=[27,27,22,22].map((count,i)=>({number:i+1,questionIds:Array.from({length:count},(_,j)=>{const id='m'+(i+1)+'q'+j;map.set(id,{id,subject:i<2?'English':'Math',options:['one','two','three','four'],correctAnswer:'B',difficulty:'Medium'});answers[id]='B';return id;})}));return {map,answers,modules};}
+test('existing shared reports calculate the same 1600 score as the student results',async()=>{
+ const {sharedPracticeScore,practiceResultSummary}=await import('../assets/practice-score.js'),f=fixture(),catalog=[{id:'1',modules:f.modules}];
+ f.map.get('m1q0').difficulty='Hard';f.answers.m1q0='A';delete f.answers.m3q0;
+ const report={source:'practice',testId:'1',moduleNumbers:[1,2,3,4],questionIds:f.modules.flatMap(m=>m.questionIds),answers:f.answers};
+ const result=sharedPracticeScore(report,f.map,catalog);assert.equal(result.score,1570);assert.deepEqual(result.sections.map(s=>s.score),[790,780]);assert.equal(result.score,practiceResultSummary(f.modules,f.map,f.answers,4).score);
+});
+test('shared modules retain section scores without manufacturing a 1600 total',async()=>{
+ const {sharedPracticeScore}=await import('../assets/practice-score.js'),f=fixture(),catalog=[{id:'1',modules:f.modules}];
+ const module={source:'practice',testId:'1',moduleNumbers:[1],questionIds:f.modules[0].questionIds,answers:f.answers};
+ assert.equal(sharedPracticeScore(module,f.map,catalog).score,null);assert.match(sharedPracticeScore(module,f.map,catalog).unavailable,/Module-only/);
+ const section={...module,moduleNumbers:[1,2],questionIds:f.modules.slice(0,2).flatMap(m=>m.questionIds)};const result=sharedPracticeScore(section,f.map,catalog);assert.equal(result.score,null);assert.equal(result.sections[0].score,800);
+});
+test('shared scores validate the exact catalog question set and exclude assignments',async()=>{
+ const {sharedPracticeScore}=await import('../assets/practice-score.js'),f=fixture(),catalog=[{id:'1',modules:f.modules}],report={source:'practice',testId:'1',moduleNumbers:[1,2,3,4],questionIds:f.modules.flatMap(m=>m.questionIds),answers:f.answers};
+ assert.equal(sharedPracticeScore({...report,source:'assignment'},f.map,catalog),null);
+ for(const bad of [{...report,testId:'missing'},{...report,moduleNumbers:[1,1,3,4]},{...report,questionIds:report.questionIds.slice(1)},{...report,questionIds:[...report.questionIds.slice(0,-1),report.questionIds[0]]}])assert.equal(sharedPracticeScore(bad,f.map,catalog).score,null);
+ f.map.delete('m1q0');const missing=sharedPracticeScore(report,f.map,catalog);assert.equal(missing.score,null);assert.match(missing.unavailable,/unavailable/);
+});
 test('full-test section results preserve separate reading/writing and math denominators',async()=>{const {practiceResultSummary}=await import('../assets/practice-score.js'),f=fixture();f.answers.m1q0='A';delete f.answers.m3q0;const out=practiceResultSummary(f.modules,f.map,f.answers,4);assert.equal(out.fullTest,true);assert.equal(out.sections[0].scored,54);assert.equal(out.sections[0].correct,53);assert.equal(out.sections[1].scored,44);assert.equal(out.sections[1].correct,43);assert.equal(out.sections[1].unanswered,1);});
 test('incomplete and individual-module runs do not represent a full SAT',async()=>{const {practiceResultSummary}=await import('../assets/practice-score.js'),f=fixture();assert.equal(practiceResultSummary(f.modules,f.map,f.answers,3).fullTest,false);assert.equal(practiceResultSummary(f.modules.slice(0,1),f.map,f.answers,1).fullTest,false);});
 test('missing keys or questions are flagged rather than silently assumed correct',async()=>{const {practiceResultSummary}=await import('../assets/practice-score.js'),f=fixture();f.map.get('m1q0').correctAnswer='';assert.equal(practiceResultSummary(f.modules,f.map,f.answers,4).allScorable,false);f.map.delete('m2q0');const out=practiceResultSummary(f.modules,f.map,f.answers,4);assert.equal(out.fullTest,false);assert.equal(out.sections[0].missing,1);});

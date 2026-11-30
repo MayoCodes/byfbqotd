@@ -1,5 +1,19 @@
 import {assignmentResults} from './assignment-results.js';
 export const PRACTICE_SCORE_RULE={sectionMaximum:800,sectionMinimum:200,hardMiss:10,otherMiss:20};
+export function sharedPracticeScore(report,questionMap,catalog=[]){
+ if(report.source!=='practice')return null;
+ const unavailable=reason=>({score:null,sections:[],fullTest:false,unavailable:reason});
+ const test=catalog.find(t=>String(t.id)===String(report.testId)),numbers=report.moduleNumbers;
+ if(!test)return unavailable('Test details unavailable');
+ if(!Array.isArray(numbers)||!numbers.length||numbers.length>4||new Set(numbers).size!==numbers.length)return unavailable('Module details unavailable');
+ const modules=numbers.map(n=>test.modules.find(m=>m.number===n));
+ if(modules.some(m=>!m))return unavailable('Module details unavailable');
+ const expected=modules.flatMap(m=>m.questionIds),ids=report.questionIds;
+ if(!Array.isArray(ids)||ids.length!==expected.length||new Set(ids).size!==ids.length||ids.some((id,i)=>id!==expected[i]))return unavailable('Shared question set is incomplete or has changed');
+ const summary=practiceResultSummary(modules,questionMap,report.answers||{},modules.length);
+ if(expected.some(id=>!questionMap.has(id)))return {...summary,unavailable:'Some question details are unavailable'};
+ return {...summary,unavailable:summary.score!==null?'':numbers.length!==4?(numbers.length===1?'Module-only result':'Partial-test result'):'Answer key or difficulty unavailable'};
+}
 export function practiceResultSummary(modules,questionMap,answers,completedCount){
  const numbers=modules.map(m=>m.number),complete=completedCount===modules.length;
  const sections=[{name:'Reading and Writing',numbers:[1,2],expected:54},{name:'Math',numbers:[3,4],expected:44}].map(section=>{
