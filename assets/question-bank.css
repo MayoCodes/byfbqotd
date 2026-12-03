@@ -40,3 +40,5 @@
 .math-image img{mix-blend-mode:multiply}.math-inline{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;line-height:0}
 .question-visual-link{display:block;color:inherit;text-decoration:none;cursor:zoom-in}.question-visual-link:focus-visible{outline:3px solid var(--sage);outline-offset:4px}
 .question-detail[data-subject="math"] .question-visual{border:0;background:transparent;padding:0}
+
+.written-answer-help{font-size:13px;color:var(--muted);line-height:1.6;margin:9px 0 18px}
