@@ -5,7 +5,7 @@ import './desmos-panel.js';
 import {formatQuestionContent} from './content-format.js';
 import {updateFilterControls} from './filter-controls.js';
 import {DEFAULT_FILTERS,metadata,filterQuestions} from './bank-model.js';
-import {responseMatches} from './answer-check.js';
+import {responseMatches,regradePracticeProgress} from './answer-check.js';
 const $=selector=>document.querySelector(selector);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sparkle='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3c1 5.5 3.5 8 9 9-5.5 1-8 3.5-9 9-1-5.5-3.5-8-9-9 5.5-1 8-3.5 9-9Z"/></svg>';
@@ -18,6 +18,12 @@ let filters={...DEFAULT_FILTERS},progress={},accountUid=null;
 const progressKey=()=>accountUid?'friprep-bank-progress:'+accountUid:'friprep-bank-progress';
 try{progress=JSON.parse(localStorage.getItem('friprep-bank-progress')||'{}');if(!progress||typeof progress!=='object'||Array.isArray(progress))progress={};}catch{}
 function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify(progress));}catch{}}
+function reconcileProgress(){
+ const changes=regradePracticeProgress(questions,progress);if(!changes.length)return;
+ for(const change of changes){progress[change.question.id]=change.progress;states.delete(change.question.id);}
+ saveProgress();
+ if(accountUid)for(const change of changes)window.dispatchEvent(new CustomEvent('friprep-practice-save',{detail:change}));
+}
 function refreshControls(){updateFilterControls({questions,filters,progress,matched:filtered().length});}
 
 const fingerprint=q=>JSON.stringify([q.prompt,q.passage,q.options,q.correctAnswer,q.explanation,(q.images||[]).map(image=>[image.label,image.url])]);
@@ -86,7 +92,7 @@ async function load(force=false){
     if(!response.ok){const error=Error(result.message||'The linked questions could not be loaded.');error.code=result.error;throw error;}
     const old=new Map(questions.map(q=>[q.id,q]));
     for(const q of result.questions)if(old.has(q.id)&&fingerprint(old.get(q.id))!==fingerprint(q)){states.delete(q.id);progress[q.id]={bookmarked:!!progress[q.id]?.bookmarked};saveProgress();}
-    questions=result.questions;lastFetched=result.fetchedAt;refreshControls();
+    questions=result.questions;lastFetched=result.fetchedAt;reconcileProgress();refreshControls();
     $('#status-dot').classList.remove('offline');$('#feed-status').textContent=`Question bank · Updated ${new Date(lastFetched).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;
     $('#notice').hidden=!result.skippedRows;$('#notice').textContent=result.skippedRows?`${result.skippedRows} incomplete or duplicate source row${result.skippedRows===1?' was':'s were'} skipped.`:'';
     $('#workspace').hidden=!questions.length;$('#empty').hidden=!!questions.length;
@@ -107,7 +113,7 @@ void load();
 window.addEventListener('friprep-account-progress',event=>{
  const {uid,progress:cloud}=event.detail;
  if(accountUid!==uid){accountUid=uid;states.clear();try{progress=JSON.parse(localStorage.getItem(progressKey())||'{}');if(!progress||typeof progress!=='object'||Array.isArray(progress))progress={};}catch{progress={};}}
- if(uid){for(const [id,row] of Object.entries(cloud||{})){progress[id]=row;if(row.checked)states.delete(id);}saveProgress();}
+ if(uid){for(const [id,row] of Object.entries(cloud||{})){progress[id]=row;if(row.checked)states.delete(id);}reconcileProgress();saveProgress();}
  if(questions.length)renderList(true);
 });
 const oldAssignmentLink=new URLSearchParams(location.search);
