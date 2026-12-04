@@ -1,0 +1,240 @@
+{
+  "testId": "9",
+  "scope": "all 98 stored questions across four modules; presentation and math-structure audit",
+  "repairs": [
+    {
+      "id": "1146490b5ffb94bf88f74b45216fd942",
+      "field": "choices.A",
+      "before": "(1.05)^-x",
+      "after": "(1.05)^{-x}",
+      "basis": "group the complete negative variable exponent; the captured minus cannot stand alone as the exponent"
+    },
+    {
+      "id": "1146490b5ffb94bf88f74b45216fd942",
+      "field": "choices.C",
+      "before": "(1.05)^-x",
+      "after": "(1.05)^{-x}",
+      "basis": "group the complete negative variable exponent; the captured minus cannot stand alone as the exponent"
+    },
+    {
+      "id": "8b8487720aa793b93ec3372a9d1a73fe",
+      "field": "prompt",
+      "before": "In $PQR$, the measures of both $P$ and $Q$ are equal and the measure of $R$ is $132$. What is the measure of $P$?",
+      "after": "In triangle $PQR$, the measures of both $\\angle P$ and $\\angle Q$ are equal and the measure of $\\angle R$ is $132^{\\circ}$. What is the measure, in degrees, of $\\angle P$?",
+      "basis": "restore explicitly described angle notation and degrees",
+      "evidence": "\\angle P + \\angle Q + \\angle R = 180"
+    },
+    {
+      "id": "87fb5ebb35454918817c0d7a118774ac",
+      "field": "prompt",
+      "before": "The equation gives",
+      "after": "$$0.15x + 0.25y = 0.23(x + y)$$\n\nThe equation gives",
+      "basis": "restore the equation referred to by the prompt from its saved solution",
+      "evidence": "0.15x + 0.25y = 0.23(x + y)"
+    },
+    {
+      "id": "1e54f2a41b37ed0885e0745426123eec",
+      "field": "prompt",
+      "before": "$(5x(x-5) - 3(x-5))/(4x-20)$",
+      "after": "$\\frac{5x(x-5) - 3(x-5)}{4x-20}$",
+      "basis": "typeset the captured grouped quotient as a stacked fraction",
+      "evidence": "5x(x-5) - 3(x-5)"
+    },
+    {
+      "id": "6ceedbfc2eb6eb8e0a7485ec6d27f664",
+      "field": "choices.A",
+      "before": "$(7 + sqrt(61))/2$",
+      "after": "$\\frac{7 + \\sqrt{61}}{2}$",
+      "basis": "typeset the already-grouped radical quotient with the same numerator and denominator"
+    },
+    {
+      "id": "6ceedbfc2eb6eb8e0a7485ec6d27f664",
+      "field": "choices.B",
+      "before": "$(7 + sqrt(37))/2$",
+      "after": "$\\frac{7 + \\sqrt{37}}{2}$",
+      "basis": "typeset the already-grouped radical quotient with the same numerator and denominator"
+    },
+    {
+      "id": "6ceedbfc2eb6eb8e0a7485ec6d27f664",
+      "field": "choices.C",
+      "before": "$(-7 + sqrt(37))/2$",
+      "after": "$\\frac{-7 + \\sqrt{37}}{2}$",
+      "basis": "typeset the already-grouped radical quotient with the same numerator and denominator"
+    },
+    {
+      "id": "6ceedbfc2eb6eb8e0a7485ec6d27f664",
+      "field": "choices.D",
+      "before": "$(-7 + sqrt(61))/2$",
+      "after": "$\\frac{-7 + \\sqrt{61}}{2}$",
+      "basis": "typeset the already-grouped radical quotient with the same numerator and denominator"
+    },
+    {
+      "id": "46cd2da4ae0a98ac8b19464f413cfb73",
+      "field": "prompt",
+      "before": "The function $g$ is defined by $g(x) = \\frac{(12)}{(17-x)}$. What is the value of $g(x)$ when $x = 14$?",
+      "after": "The function $g$ is defined by $g(x) = \\frac{12}{17-x}$. What is the value of $g(x)$ when $x = 14$?",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "499f2f19da336f8d0cfa5f0f5800b523",
+      "field": "choices.B",
+      "before": "$(8, -\\frac{8}{(81)})$",
+      "after": "$(8, -\\frac{8}{81})$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "499f2f19da336f8d0cfa5f0f5800b523",
+      "field": "choices.C",
+      "before": "$(k, \\frac{k}{(81)})$",
+      "after": "$(k, \\frac{k}{81})$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "c2d4b35702d45f0bc6638a27bbb16d41",
+      "field": "choices.A",
+      "before": "$g(x) = -\\frac{1}{(16)}x$",
+      "after": "$g(x) = -\\frac{1}{16}x$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "c2d4b35702d45f0bc6638a27bbb16d41",
+      "field": "choices.D",
+      "before": "$g(x) = \\frac{1}{(16)}x$",
+      "after": "$g(x) = \\frac{1}{16}x$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "e265ddc3d22b47084d74127e70e1bb02",
+      "field": "prompt",
+      "before": "In the given equation, $k$ and $m$ are constants. The equation $\\frac{(-18x - 23 + m)}{3} = k(x + 4)$ has infinitely many solutions. What is the value of $m$?",
+      "after": "In the given equation, $k$ and $m$ are constants. The equation $\\frac{-18x - 23 + m}{3} = k(x + 4)$ has infinitely many solutions. What is the value of $m$?",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "ff5d105ae3bcf2d43eed5af3712eb515",
+      "field": "choices.A",
+      "before": "$(48)(240) + 2\\pi (\\frac{(120)}{(\\pi )})^{2}$",
+      "after": "$(48)(240) + 2\\pi (\\frac{120}{\\pi })^{2}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "ff5d105ae3bcf2d43eed5af3712eb515",
+      "field": "choices.B",
+      "before": "$(48)(240) + \\pi (\\frac{(120)}{(\\pi )})^{2}$",
+      "after": "$(48)(240) + \\pi (\\frac{120}{\\pi })^{2}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "ff5d105ae3bcf2d43eed5af3712eb515",
+      "field": "choices.C",
+      "before": "$\\pi (\\frac{(120)}{(\\pi )})^{2}(48)$",
+      "after": "$\\pi (\\frac{120}{\\pi })^{2}(48)$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "aedd1aa24d6d287c80e1920541c79050",
+      "field": "choices.A",
+      "before": "$-\\frac{t}{(15)} + \\frac{(12)}{5}$",
+      "after": "$-\\frac{t}{15} + \\frac{12}{5}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "aedd1aa24d6d287c80e1920541c79050",
+      "field": "choices.B",
+      "before": "$\\frac{t}{(15)} + \\frac{(12)}{5}$",
+      "after": "$\\frac{t}{15} + \\frac{12}{5}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "aedd1aa24d6d287c80e1920541c79050",
+      "field": "choices.C",
+      "before": "$-\\frac{t}{3} + \\frac{(12)}{5}$",
+      "after": "$-\\frac{t}{3} + \\frac{12}{5}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "aedd1aa24d6d287c80e1920541c79050",
+      "field": "choices.D",
+      "before": "$\\frac{(5t)}{3} - 12$",
+      "after": "$\\frac{5t}{3} - 12$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "e9d804252560e8456fdc24dd2bd11b6c",
+      "field": "prompt",
+      "before": "If $\\frac{(7x)}{3} - 8 = \\frac{(63)}{3} - 8$, what is the value of $7x$?",
+      "after": "If $\\frac{7x}{3} - 8 = \\frac{63}{3} - 8$, what is the value of $7x$?",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "1e54f2a41b37ed0885e0745426123eec",
+      "field": "choices.A",
+      "before": "$\\frac{(x-5)}{4}$",
+      "after": "$\\frac{x-5}{4}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "1e54f2a41b37ed0885e0745426123eec",
+      "field": "choices.B",
+      "before": "$\\frac{(5x-3)}{4}$",
+      "after": "$\\frac{5x-3}{4}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "bb3deb0771907ac47d8ffbcd20e98024",
+      "field": "prompt",
+      "before": "The function $P$ given by $P(t) = 2,000(\\frac{3}{2})^\\frac{(4t)}{3}$ gives the estimated number of algae cells in a laboratory culture $t$ hours after an experiment began. According to the function, the number of algae cells is estimated to increase by $50%$ every $k$ minutes. What is the value of $k$?",
+      "after": "The function $P$ given by $P(t) = 2,000(\\frac{3}{2})^\\frac{4t}{3}$ gives the estimated number of algae cells in a laboratory culture $t$ hours after an experiment began. According to the function, the number of algae cells is estimated to increase by $50%$ every $k$ minutes. What is the value of $k$?",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "6abaee7305d09324508ca2a0f999c4e2",
+      "field": "prompt",
+      "before": "In triangle $PQR$, the measure of angle $Q$ is $90^\u00b0$ and $QS$ is an altitude of the triangle. The length of $PQ$ is $7$ and the length of $PR$ is $18$ greater than the length of $PQ$. What is the value of $\\frac{(QR)}{(QS)}$?",
+      "after": "In triangle $PQR$, the measure of angle $Q$ is $90^\u00b0$ and $QS$ is an altitude of the triangle. The length of $PQ$ is $7$ and the length of $PR$ is $18$ greater than the length of $PQ$. What is the value of $\\frac{QR}{QS}$?",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "6abaee7305d09324508ca2a0f999c4e2",
+      "field": "choices.A",
+      "before": "$\\frac{7}{(25)}$",
+      "after": "$\\frac{7}{25}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "6abaee7305d09324508ca2a0f999c4e2",
+      "field": "choices.B",
+      "before": "$\\frac{(25)}{(24)}$",
+      "after": "$\\frac{25}{24}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "6abaee7305d09324508ca2a0f999c4e2",
+      "field": "choices.C",
+      "before": "$\\frac{(24)}{7}$",
+      "after": "$\\frac{24}{7}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    },
+    {
+      "id": "6abaee7305d09324508ca2a0f999c4e2",
+      "field": "choices.D",
+      "before": "$\\frac{(25)}{7}$",
+      "after": "$\\frac{25}{7}$",
+      "basis": "remove only redundant parentheses inside TeX fraction groups; preserve the exact mathematical expression"
+    }
+  ],
+  "unconfirmed": [
+    {
+      "id": "c5a94542ccdac4248cbb4f23914c8be4",
+      "module": 3,
+      "question": 18,
+      "fields": [
+        "choices.B",
+        "choices.D"
+      ],
+      "issue": "The capture shows an exponent 2 followed by baseline x. The saved explanation confirms only choice C, so the exact original distractor exponent scope cannot be verified. Captured distractors preserved.",
+      "source": "https://cooksat.com/practice-test-review/9?questionId=9020d15c",
+      "sourceCheck": "Original full question review requires CookSAT Plus; no attempt to bypass this access requirement."
+    }
+  ]
+}

@@ -79,11 +79,11 @@ export function formatQuestionContent(value,q){
  const html=formatNoteLists(text,part=>{
   const pattern=/\[(Table|Figure) (\d+)\]/g;let html='',last=0;
   for(const match of part.matchAll(pattern)){
-   html+=formatMathText(part.slice(last,match.index),{paragraphs:mathQuestion(q)});
+   html+=formatMathText(part.slice(last,match.index),{paragraphs:mathQuestion(q),preserveLines:!mathQuestion(q)});
    const image=images.find(image=>image.label===match[1]+' '+match[2]);
    html+=image?imageMarkup(image,q,inline.has(image.label),!(q.options||[]).includes(value)):escape(match[0]);last=match.index+match[0].length;
   }
-  return html+formatMathText(part.slice(last),{paragraphs:mathQuestion(q)});
+  return html+formatMathText(part.slice(last),{paragraphs:mathQuestion(q),preserveLines:!mathQuestion(q)});
  });
  return annotated?html.split(open).join('<span class="question-source-underline">').split(close).join('</span>'):html;
 }

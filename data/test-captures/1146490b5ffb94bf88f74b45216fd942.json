@@ -12,9 +12,9 @@
   "passage": "",
   "prompt": "[Figure 1]\n\nWhich of the following equations is the most appropriate exponential model for the data shown in the scatterplot?",
   "choices": {
-    "A": "$y = 28(1.05)^-x$",
+    "A": "$y = 28(1.05)^{-x}$",
     "B": "$y = -28(1.05)^x$",
-    "C": "$y = -28(1.05)^-x$",
+    "C": "$y = -28(1.05)^{-x}$",
     "D": "$y = 28(1.05)^x$"
   },
   "correctAnswer": "D",

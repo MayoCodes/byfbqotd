@@ -10,10 +10,10 @@
   "difficulty": "Medium",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "Which expression is equivalent to $(5x(x-5) - 3(x-5))/(4x-20)$, where $x > 5$ ?",
+  "prompt": "Which expression is equivalent to $\\frac{5x(x-5) - 3(x-5)}{4x-20}$, where $x > 5$ ?",
   "choices": {
-    "A": "$\\frac{(x-5)}{4}$",
-    "B": "$\\frac{(5x-3)}{4}$",
+    "A": "$\\frac{x-5}{4}$",
+    "B": "$\\frac{5x-3}{4}$",
     "C": "$\\frac{(5x^{2} - 3x - 10)}{(4x - 20)}$",
     "D": "$\\frac{(5x^{2} - 3x - 25)}{(4x - 20)}$"
   },

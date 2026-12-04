@@ -35,8 +35,8 @@ export function normalizeCapturedCurrency(value){
  // valid $45$, $$45$$, and escaped dollar signs remain untouched.
  return String(value??'').replace(/(?<![\\$])\$\$(-?\d[\d,]*(?:\.\d+)?)\$(?!\$)/g,(_,amount)=>'\\$'+amount);
 }
-export function formatMathText(value,{paragraphs=false}={}){
-  const plain=value=>{const safe=escape(value).replace(/\\\$/g,'$');return paragraphs?safe.replace(/\n{2,}/g,'<br><br>').replace(/\n/g,' '):safe;};
+export function formatMathText(value,{paragraphs=false,preserveLines=false}={}){
+  const plain=value=>{const safe=escape(value).replace(/\\\$/g,'$');return preserveLines?safe.replace(/(^|\n)(Text [12])(?=\n|$)/g,'$1<strong class="question-text-label">$2</strong>').replace(/\r?\n/g,'<br>'):paragraphs?safe.replace(/\n{2,}/g,'<br><br>').replace(/\n/g,' '):safe;};
   const text=normalizeCapturedCurrency(value),pattern=/(?<!\\)(\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\n$]+?)\$(?!\d))/g;
   let html='',last=0;
   for(const match of text.matchAll(pattern)){

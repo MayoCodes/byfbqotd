@@ -10,7 +10,7 @@
   "difficulty": "Easy",
   "format": "Student-produced response",
   "passage": "",
-  "prompt": "The function $g$ is defined by $g(x) = \\frac{(12)}{(17-x)}$. What is the value of $g(x)$ when $x = 14$?",
+  "prompt": "The function $g$ is defined by $g(x) = \\frac{12}{17-x}$. What is the value of $g(x)$ when $x = 14$?",
   "choices": {},
   "correctAnswer": "$$4$$",
   "explanation": "The correct answer is $4$. To find the value of $g(14)$, substitute $x = 14$ into the function definition: $g(14) = \\frac{12}{17-14}$. Simplifying the denominator gives $17 - 14 = 3$. Therefore, $g(14) = \\frac{12}{3} = 4$.",

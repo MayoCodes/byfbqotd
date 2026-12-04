@@ -16,7 +16,7 @@ test('research notes become separate hanging bullet items even when source newli
 test('notes preserve inline math, figures, escaping, and a separate trailing question',async()=>{
  const {formatQuestionContent}=await load();const q={subject:'English',options:[],images:[image('Figure 1')]};
  const html=formatQuestionContent('The following notes:\n• The model is $x^2$.\n• See [Figure 1] and <script>bad</script>.\n\nWhich finding supports the claim?',q);
- assert.equal((html.match(/role="listitem"/g)||[]).length,2);assert.match(html,/class="katex"/);assert.match(html,/question-visual/);assert.match(html,/&lt;script&gt;/);assert.doesNotMatch(html,/<script>/);assert.match(html,/<\/span>\n\nWhich finding/);
+ assert.equal((html.match(/role="listitem"/g)||[]).length,2);assert.match(html,/class="katex"/);assert.match(html,/question-visual/);assert.match(html,/&lt;script&gt;/);assert.doesNotMatch(html,/<script>/);assert.match(html,/<\/span><br><br>Which finding/);
 });
 test('list formatting does not reinterpret math bullets, negative lines, or ordinary prose',async()=>{
  const {formatQuestionContent}=await load();const q={subject:'Math',options:[],images:[]};

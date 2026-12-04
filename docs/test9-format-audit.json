@@ -1,0 +1,845 @@
+{
+  "testId": "9",
+  "questionCount": 98,
+  "basis": "Stored capture content, saved explanations, rendered markup, and visual-asset review; not an original-source recapture",
+  "modules": [
+    {
+      "number": 1,
+      "questionCount": 27
+    },
+    {
+      "number": 2,
+      "questionCount": 27
+    },
+    {
+      "number": 3,
+      "questionCount": 22
+    },
+    {
+      "number": 4,
+      "questionCount": 22
+    }
+  ],
+  "visualAssetCount": 10,
+  "findings": [
+    "Preserve English poem and paired-text line breaks",
+    "Group negative exponents ",
+    "Restore omitted acid-mixture equation from saved solution",
+    "Typeset grouped radical/algebraic quotients as stacked fractions",
+    "Restore angle/degree notation and remove redundant fraction parentheses"
+  ],
+  "checks": [
+    {
+      "id": "15a1631e92ce1e9320d3313b7136fa5a",
+      "module": 1,
+      "question": 1,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "1b6cac8415303217ecba74bb4cb02152",
+      "module": 1,
+      "question": 2,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "ab4631368498a7caeed77ebee88cb6d9",
+      "module": 1,
+      "question": 3,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "e3d5f7da3d7c9e2655908aa2290ec2d2",
+      "module": 1,
+      "question": 4,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "7a5abf4b8d3f241917cf29e2036e6869",
+      "module": 1,
+      "question": 5,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "0afd6b104bc6da18b35b1a9efad132ea",
+      "module": 1,
+      "question": 6,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "ff208fde8f5d14cecdde3261c3057c0d",
+      "module": 1,
+      "question": 7,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "ff53c6ed8491e32ebbf047608fcba8af",
+      "module": 1,
+      "question": 8,
+      "issues": [],
+      "visuals": 1,
+      "underlines": 0
+    },
+    {
+      "id": "18b6cc9e9dd594d5df415120bf83f7dd",
+      "module": 1,
+      "question": 9,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "8f55c4b596d7142b29b3a801d684b685",
+      "module": 1,
+      "question": 10,
+      "issues": [],
+      "visuals": 1,
+      "underlines": 0
+    },
+    {
+      "id": "4dfc38f2eb46f2b5fa09bb020e4341b0",
+      "module": 1,
+      "question": 11,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "79ae7a086dfc5a699f1c9a0654fe5ca9",
+      "module": 1,
+      "question": 12,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "6f7817f1b96e5a6a1eaa73f12cee7bdc",
+      "module": 1,
+      "question": 13,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "c1e0375fd5c4cd4bccae0680801ecd30",
+      "module": 1,
+      "question": 14,
+      "issues": [],
+      "visuals": 1,
+      "underlines": 0
+    },
+    {
+      "id": "02c5a7bb1bc8a57518f20c38ee2d5569",
+      "module": 1,
+      "question": 15,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "c835b621716a2f6a705ce1192da05470",
+      "module": 1,
+      "question": 16,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "fbdf8220e60aafffd9c910fa90486205",
+      "module": 1,
+      "question": 17,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "8462026fbe344fad3c618bbb3a1ba656",
+      "module": 1,
+      "question": 18,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "52d15f84f254357edc04076f8a1a5431",
+      "module": 1,
+      "question": 19,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "c7ee7a37670ff8e58dc3d1e0dea188ac",
+      "module": 1,
+      "question": 20,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "9a94d1b0f0a248ddb8ee9e07f68a6f8d",
+      "module": 1,
+      "question": 21,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "abe61e2f18e512231de7b3223e60b719",
+      "module": 1,
+      "question": 22,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "3f1505c45f4f3dd67b92b43aeccef5fe",
+      "module": 1,
+      "question": 23,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "b58a5c0c4cc4f645788d1c97f3944c4e",
+      "module": 1,
+      "question": 24,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "22a57ef55019d958bbef62381757459b",
+      "module": 1,
+      "question": 25,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "b45f8ca1af8d557dbf975c17f981da3c",
+      "module": 1,
+      "question": 26,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "3ba605dd34275431a5c0822fce51e323",
+      "module": 1,
+      "question": 27,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "e2dd83e7224eb0d1b3546dcc64849ad6",
+      "module": 2,
+      "question": 1,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "afe2d6255e4327207ef954f2e74870ec",
+      "module": 2,
+      "question": 2,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "ce0d6788947132f66c4a397153cbe210",
+      "module": 2,
+      "question": 3,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "dcacef9e8f589e4a97eac67e6ccf97d0",
+      "module": 2,
+      "question": 4,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "69ce12d11d04be20f60ad18dc7bdad78",
+      "module": 2,
+      "question": 5,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "a26c48857b6a7175229513724b2e2704",
+      "module": 2,
+      "question": 6,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "b6eb90444675630656b2e57f618df4c7",
+      "module": 2,
+      "question": 7,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "bb2a4746ab403d3bcaafe4848347dd27",
+      "module": 2,
+      "question": 8,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "184a3fd97f51e74b34bf0d2d4a731301",
+      "module": 2,
+      "question": 9,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "abae90f761156459520579f6a523ec9a",
+      "module": 2,
+      "question": 10,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 1
+    },
+    {
+      "id": "f0b329312711f6f82f7eafe85ad1f608",
+      "module": 2,
+      "question": 11,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "35626d9757445580441725c69a2929ff",
+      "module": 2,
+      "question": 12,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "7a687ec27800c77f479785803d121e2c",
+      "module": 2,
+      "question": 13,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "b19fed51f3c411d071a04737b6f28f03",
+      "module": 2,
+      "question": 14,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 1
+    },
+    {
+      "id": "bb84299103676034a806951bc1b351fc",
+      "module": 2,
+      "question": 15,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "837312043ae7339270c411a8af00b7a3",
+      "module": 2,
+      "question": 16,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "53b07d52e2c6b7000ae4941be8288963",
+      "module": 2,
+      "question": 17,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "b318c46e562e403b7c186a67db1bfd18",
+      "module": 2,
+      "question": 18,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "9359b9594c572b6a3f8506386ee1b05b",
+      "module": 2,
+      "question": 19,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "8589d068d9b2d905500c1d2c251b3698",
+      "module": 2,
+      "question": 20,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "43f179c38ebd10f4fe5a3fe4a0c2a20a",
+      "module": 2,
+      "question": 21,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "7f103b1324d3528c50d1b0dd27beca02",
+      "module": 2,
+      "question": 22,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "a8b83ca910165ee9fa93d609599acfe8",
+      "module": 2,
+      "question": 23,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "632518255f78f2f5e57cb87babc54f73",
+      "module": 2,
+      "question": 24,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "5217ce32b635772c1b387480712b8efe",
+      "module": 2,
+      "question": 25,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "3f2f2c4dbfe35db90427e69deb8b5f2b",
+      "module": 2,
+      "question": 26,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "83fd542c42da0c1123f874102059cca7",
+      "module": 2,
+      "question": 27,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "46cd2da4ae0a98ac8b19464f413cfb73",
+      "module": 3,
+      "question": 1,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "50998931ea28ddedacb72723686814f2",
+      "module": 3,
+      "question": 2,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "57e3c445ff7df3dfb3353d55cea10065",
+      "module": 3,
+      "question": 3,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "9a2038a5e4b74c4651b72b12093e3db9",
+      "module": 3,
+      "question": 4,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "1146490b5ffb94bf88f74b45216fd942",
+      "module": 3,
+      "question": 5,
+      "issues": [],
+      "visuals": 1,
+      "underlines": 0
+    },
+    {
+      "id": "1cf592799ece08cf31c7c2740fc9750e",
+      "module": 3,
+      "question": 6,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "8b8487720aa793b93ec3372a9d1a73fe",
+      "module": 3,
+      "question": 7,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "499f2f19da336f8d0cfa5f0f5800b523",
+      "module": 3,
+      "question": 8,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "c2d4b35702d45f0bc6638a27bbb16d41",
+      "module": 3,
+      "question": 9,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "277a3b65a3182959e4796bb329e683a0",
+      "module": 3,
+      "question": 10,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "1996437936917bddda9c42b660ff48ec",
+      "module": 3,
+      "question": 11,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "7851adc9d29e9a80d738f2c5b4f0db64",
+      "module": 3,
+      "question": 12,
+      "issues": [],
+      "visuals": 1,
+      "underlines": 0
+    },
+    {
+      "id": "6330fee5a50bc2c27933e51a0d9bdc76",
+      "module": 3,
+      "question": 13,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "6ceedbfc2eb6eb8e0a7485ec6d27f664",
+      "module": 3,
+      "question": 14,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "8829d8eb8733a898fbe874b784f7e94f",
+      "module": 3,
+      "question": 15,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "11824b02e49892498bd6ee8fe4fd3508",
+      "module": 3,
+      "question": 16,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "7430e516ed9681404dc7639a5de10374",
+      "module": 3,
+      "question": 17,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "c5a94542ccdac4248cbb4f23914c8be4",
+      "module": 3,
+      "question": 18,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0,
+      "sourceReviewStatus": "Original exponent scope of distractors B/D unconfirmed; captured forms preserved."
+    },
+    {
+      "id": "87fb5ebb35454918817c0d7a118774ac",
+      "module": 3,
+      "question": 19,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "1c2791fb526f12f004aa823637b32c2b",
+      "module": 3,
+      "question": 20,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "c8685879839b4fb1c300d5d7a26522a8",
+      "module": 3,
+      "question": 21,
+      "issues": [],
+      "visuals": 4,
+      "underlines": 0
+    },
+    {
+      "id": "e265ddc3d22b47084d74127e70e1bb02",
+      "module": 3,
+      "question": 22,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "785bfb674111d89a850482b351c5afeb",
+      "module": 4,
+      "question": 1,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "183cc0d47fd5cb50801647070f7bd712",
+      "module": 4,
+      "question": 2,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "f394cb794b934ed7290e17596e55498f",
+      "module": 4,
+      "question": 3,
+      "issues": [],
+      "visuals": 1,
+      "underlines": 0
+    },
+    {
+      "id": "ff5d105ae3bcf2d43eed5af3712eb515",
+      "module": 4,
+      "question": 4,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "09100ad2dc96555859e615928546a9b2",
+      "module": 4,
+      "question": 5,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "aedd1aa24d6d287c80e1920541c79050",
+      "module": 4,
+      "question": 6,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "e9d804252560e8456fdc24dd2bd11b6c",
+      "module": 4,
+      "question": 7,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "93dc9fc5244f40e224a0d1dc773366ab",
+      "module": 4,
+      "question": 8,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "55839602bab775a7fe418ba52e5f4eca",
+      "module": 4,
+      "question": 9,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "1e54f2a41b37ed0885e0745426123eec",
+      "module": 4,
+      "question": 10,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "e0da7ab19b8dcfe5dc077ef78068921a",
+      "module": 4,
+      "question": 11,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "27162cb97bf7bf505e9fd887773d13a7",
+      "module": 4,
+      "question": 12,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "14f352956f6d3925fc534eeb8254e6be",
+      "module": 4,
+      "question": 13,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "16965aca68d1e4330dd6e9c9c94c42d1",
+      "module": 4,
+      "question": 14,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "1013942b3061b560fc44f1c44fe736be",
+      "module": 4,
+      "question": 15,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "bb3deb0771907ac47d8ffbcd20e98024",
+      "module": 4,
+      "question": 16,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "6b8740836dc2e87c29efd0ee6d2aa2cb",
+      "module": 4,
+      "question": 17,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "880d90e3169eea85bf612898f7eaad80",
+      "module": 4,
+      "question": 18,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "fc84011cde7a2f5c0b16109b51f345c1",
+      "module": 4,
+      "question": 19,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "fbb69602908a491d345ff9b5a77e98ef",
+      "module": 4,
+      "question": 20,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "441ed1938818ccfb9f2fa651b90872a1",
+      "module": 4,
+      "question": 21,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    },
+    {
+      "id": "6abaee7305d09324508ca2a0f999c4e2",
+      "module": 4,
+      "question": 22,
+      "issues": [],
+      "visuals": 0,
+      "underlines": 0
+    }
+  ],
+  "openIssues": [
+    {
+      "id": "c5a94542ccdac4248cbb4f23914c8be4",
+      "module": 3,
+      "question": 18,
+      "fields": [
+        "choices.B",
+        "choices.D"
+      ],
+      "issue": "The capture shows an exponent 2 followed by baseline x. The saved explanation confirms only choice C, so the exact original distractor exponent scope cannot be verified. Captured distractors preserved.",
+      "source": "https://cooksat.com/practice-test-review/9?questionId=9020d15c",
+      "sourceCheck": "Original full question review requires CookSAT Plus; no attempt to bypass this access requirement."
+    }
+  ],
+  "browserVerification": {
+    "desktopQuestions": 98,
+    "mobileQuestions": 98,
+    "mobileWidth": 390,
+    "desktopRenderOrAssetFailures": 0,
+    "mobileRenderOrAssetFailures": 0,
+    "tableChoiceSizing": "Four table-choice images checked at 300px maximum height after final CSS update",
+    "notes": "Full browser pass before preserving the two unconfirmed distractors. Those original forms are syntactically valid; the issue is original mathematical intent, not a renderer error."
+  },
+  "repairedQuestionCount": 14,
+  "automatedTestCount": 131,
+  "renderingIssueCount": 0,
+  "unconfirmedSourceDetailCount": 1
+}

@@ -4,3 +4,4 @@
 .question-notes>.question-note:last-child{margin-bottom:0}
 .question-note::marker{color:currentColor;font-size:.85em}
 .question-source-underline{text-decoration-line:underline;text-decoration-thickness:.075em;text-underline-offset:.17em;text-decoration-skip-ink:auto}
+.choice-text .question-visual img[alt^="Table "],.teacher-preview-choices .question-visual img[alt^="Table "],.result-choice-list .question-visual img[alt^="Table "]{width:auto;max-width:100%;height:auto;max-height:300px;object-fit:contain}
