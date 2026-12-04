@@ -14,8 +14,8 @@
   "choices": {
     "A": "$g(x) = 7(3^x+1)$",
     "B": "$g(x) = 7(3^x)$",
-    "C": "$g(x) = 7(3^-(x+1))$",
-    "D": "$g(x) = 7(3^-x)$"
+    "C": "$g(x) = 7(3^{-(x+1)})$",
+    "D": "$g(x) = 7(3^{-x})$"
   },
   "correctAnswer": "D",
   "explanation": "Choice D is correct. Each choice has a function with coefficient $7$ and base $3$, so the exponents must be analyzed. When the input value of $x$ increases, the output value of $g(x)$ decreases, so the exponent must be negative. An exponent of $-x$ yields the values in the table: $7 = 7(3^{0})$, $\\frac{7}{3} = 7(3^{-1})$, $\\frac{7}{9} = 7(3^{-2})$, and $\\frac{7}{27} = 7(3^{-3})$.\n\nWhy B is incorrect:\n\nChoice B is incorrect and may result from choosing an equation that yields an increasing, rather than decreasing, output value of $g(x)$ when the input value of $x$ increases.",

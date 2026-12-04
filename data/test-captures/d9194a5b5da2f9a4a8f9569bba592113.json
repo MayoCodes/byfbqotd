@@ -15,7 +15,7 @@
     "A": "$f(x) = 24(3)^x$",
     "B": "$f(x) = 3(5(3)^x + 3(3)^x)$",
     "C": "$f(x) = 15(9)^\\frac{x}{2} + 9(9)^\\frac{x}{2}$",
-    "D": "$f(x) = 135(3)^x-2 + 81(3)^x-2$"
+    "D": "$f(x) = 135(3)^{x-2} + 81(3)^{x-2}$"
   },
   "correctAnswer": "A",
   "explanation": "Choice A is correct. The function $f(x) = 15(3)^x + 9(3)^x$ can be simplified by combining like terms. Since both terms have the same base and exponent, $(3)^x$, the coefficients can be added: $15(3)^x + 9(3)^x = (15 + 9)(3)^x = 24(3)^x$. The y-intercept of the graph of $y = f(x)$ occurs when $x = 0$. Substituting $x = 0$ into $f(x) = 24(3)^x$ gives $f(0) = 24(3)^0 = 24(1) = 24$. In this form, the y-coordinate of the y-intercept, $24$, is displayed as the coefficient of $(3)^x$.",

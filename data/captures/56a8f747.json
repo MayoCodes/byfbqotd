@@ -10,11 +10,11 @@
   "difficulty": "Medium",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "Which expression is equivalent to $\\frac{(a^{2}/3 \\times a^{-1}/4)}{(a^{-5}/6)}$ for all nonzero values of $a$?",
+  "prompt": "Which expression is equivalent to $\\frac{a^{\\frac{2}{3}} \\times a^{-\\frac{1}{4}}}{a^{-\\frac{5}{6}}}$ for all nonzero values of $a$?",
   "choices": {
-    "A": "$\\frac{a^{5}}{4}$",
+    "A": "$a^{\\frac{5}{4}}$",
     "B": "$a^\\frac{(17)}{(12)}$",
-    "C": "$\\frac{a^{5}}{(12)}$",
+    "C": "$a^{\\frac{5}{12}}$",
     "D": "$\\frac{a^{-5}}{(12)}$"
   },
   "correctAnswer": "A",

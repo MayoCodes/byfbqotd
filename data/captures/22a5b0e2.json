@@ -10,12 +10,12 @@
   "difficulty": "Medium",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "Which expression is equivalent to $\\frac{(k^{2}/3)}{(k^{1}/6)}$, where $k > 0$?",
+  "prompt": "Which expression is equivalent to $\\frac{k^{\\frac{2}{3}}}{k^{\\frac{1}{6}}}$, where $k > 0$?",
   "choices": {
     "A": "$\\frac{k^{1}}{9}$",
     "B": "$k^{4}$",
     "C": "$\\frac{k^{5}}{6}$",
-    "D": "$\\frac{k^{1}}{2}$"
+    "D": "$k^{\\frac{1}{2}}$"
   },
   "correctAnswer": "D",
   "explanation": "Using the quotient rule for exponents, $\\frac{k^{a}}{k^{b}} = k^{a-b}$, the expression becomes $k^{\\frac{2}{3}-\\frac{1}{6}}$. Finding a common denominator: $\\frac{2}{3} - \\frac{1}{6} = \\frac{4}{6} - \\frac{1}{6} = \\frac{3}{6} = \\frac{1}{2}$. Therefore, the expression equals $k^{\\frac{1}{2}}$.",

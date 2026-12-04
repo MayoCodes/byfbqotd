@@ -12,10 +12,10 @@
   "passage": "",
   "prompt": "[Figure 1]\n\nWhich of the following equations is the most appropriate model for the data shown in the scatterplot?",
   "choices": {
-    "A": "$y = 20(1.4)^x-4$",
-    "B": "$y = 20(1.4)^x-4 + 12$",
-    "C": "$y = 8(1.4)^x-4 + 12$",
-    "D": "$y = (1.4)^x-4 + 19$"
+    "A": "$y = 20(1.4)^{x-4}$",
+    "B": "$y = 20(1.4)^{x-4} + 12$",
+    "C": "$y = 8(1.4)^{x-4} + 12$",
+    "D": "$y = (1.4)^{x-4} + 19$"
   },
   "correctAnswer": "C",
   "explanation": "The correct answer is C. The scatterplot shows exponential growth with a horizontal asymptote near $y = 12$, indicating the equation should have the form $y = a(1.4)^{x-4} + 12$. To find the coefficient $a$, use the reference point at $x = 4$ where $y \\approx 20$. Substituting: $20 = a(1.4)^{4-4} + 12 = a(1) + 12 = a + 12$. Solving gives $a = 8$. Therefore, the equation is $y = 8(1.4)^{x-4} + 12$. This can be verified at other points: at $x = 0$, $y = 8(1.4)^{-4} + 12 \\approx 8(0.26) + 12 \\approx 14$, which matches the data; at $x = 8$, $y = 8(1.4)^4 + 12 \\approx 8(3.84) + 12 \\approx 43$, which also matches.",

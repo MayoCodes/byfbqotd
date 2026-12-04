@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "I. $f(x)=45(0.5)^x+2$\n\nII. $g(x)=45(0.25)(0.5)^x-2$\n\nThe functions $f$ and $g$ are defined by the given equations, where $x 0$. Which of the following equations displays, as a constant or coefficient, the maximum value of the function it defines, where $x 0$?",
+  "prompt": "I. $f(x)=45(0.5)^{x+2}$\n\nII. $g(x)=45(0.25)(0.5)^{x-2}$\n\nThe functions $f$ and $g$ are defined by the given equations, where $x \\ge 0$. Which of the following equations displays, as a constant or coefficient, the maximum value of the function it defines, where $x \\ge 0$?",
   "choices": {
     "A": "I only",
     "B": "II only",

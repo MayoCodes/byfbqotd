@@ -1,0 +1,398 @@
+[
+  {
+    "id": "3762881f",
+    "file": "data/captures/3762881f.json",
+    "field": "prompt",
+    "before": "45(0.5)^x+2",
+    "after": "45(0.5)^{x+2}",
+    "evidence": "f(0)=45(0.5)^{0+2}",
+    "basis": "user-reference-and-saved-explanation"
+  },
+  {
+    "id": "3762881f",
+    "file": "data/captures/3762881f.json",
+    "field": "prompt",
+    "before": "45(0.25)(0.5)^x-2",
+    "after": "45(0.25)(0.5)^{x-2}",
+    "evidence": "g(0)=45(0.25)(0.5)^{0-2}",
+    "basis": "user-reference-and-saved-explanation"
+  },
+  {
+    "id": "3762881f",
+    "file": "data/captures/3762881f.json",
+    "field": "prompt",
+    "before": "$x 0$",
+    "after": "$x \\ge 0$",
+    "evidence": "maximum values occur at $x=0$",
+    "basis": "user-reference-and-saved-explanation"
+  },
+  {
+    "id": "7f33ff7a",
+    "file": "data/captures/7f33ff7a.json",
+    "field": "prompt",
+    "before": "2^x-2 - 7",
+    "after": "2^{x-2} - 7",
+    "evidence": "y = 2^{x-2} - 7",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "d4681831",
+    "file": "data/captures/d4681831.json",
+    "field": "prompt",
+    "before": "625^(2x+2)",
+    "after": "625^{2x+2}",
+    "evidence": "y=625^{(2x+2)}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "d4681831",
+    "file": "data/captures/d4681831.json",
+    "field": "choices.A",
+    "before": "390,625^x+1",
+    "after": "390{,}625^{x+1}",
+    "evidence": "390{,}625^{(x+1)}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "d4681831",
+    "file": "data/captures/d4681831.json",
+    "field": "choices.B",
+    "before": "25^{4}x+4",
+    "after": "25^{4x+4}",
+    "evidence": "625^{(2x+2)}",
+    "basis": "equivalent-form constraint; 625=25^2"
+  },
+  {
+    "id": "d4681831",
+    "file": "data/captures/d4681831.json",
+    "field": "choices.C",
+    "before": "25^{4}x+5",
+    "after": "25^{4x+5}",
+    "evidence": "625^{(2x+2)}",
+    "basis": "equivalent-form constraint; outside factor 1/25 retained"
+  },
+  {
+    "id": "d4681831",
+    "file": "data/captures/d4681831.json",
+    "field": "choices.D",
+    "before": "625^{2}x+3",
+    "after": "625^{2x+3}",
+    "evidence": "625^{(2x+2)}",
+    "basis": "equivalent-form constraint; outside factor 1/625 retained"
+  },
+  {
+    "id": "7cbbeb84",
+    "file": "data/captures/7cbbeb84.json",
+    "field": "choices.A",
+    "before": "(2)^x+1",
+    "after": "(2)^{x+1}",
+    "evidence": "a(b)^{x-k}",
+    "basis": "same-function exponent-shift forms; each equals 40*2^x"
+  },
+  {
+    "id": "7cbbeb84",
+    "file": "data/captures/7cbbeb84.json",
+    "field": "choices.C",
+    "before": "(2)^x-1",
+    "after": "(2)^{x-1}",
+    "evidence": "a(b)^{x-k}",
+    "basis": "same-function exponent-shift forms; each equals 40*2^x"
+  },
+  {
+    "id": "7cbbeb84",
+    "file": "data/captures/7cbbeb84.json",
+    "field": "choices.D",
+    "before": "(2)^x-2",
+    "after": "(2)^{x-2}",
+    "evidence": "a(b)^{x-k}",
+    "basis": "same-function exponent-shift forms; each equals 40*2^x"
+  },
+  {
+    "id": "9e500452",
+    "file": "data/captures/9e500452.json",
+    "field": "choices.A",
+    "before": "3^x-1",
+    "after": "3^{x-1}",
+    "evidence": "All four choices are equivalent forms",
+    "basis": "equivalent-form constraint; each equals 96*3^x"
+  },
+  {
+    "id": "9e500452",
+    "file": "data/captures/9e500452.json",
+    "field": "choices.C",
+    "before": "3^x+1",
+    "after": "3^{x+1}",
+    "evidence": "All four choices are equivalent forms",
+    "basis": "equivalent-form constraint; each equals 96*3^x"
+  },
+  {
+    "id": "9e500452",
+    "file": "data/captures/9e500452.json",
+    "field": "choices.D",
+    "before": "3^x-2",
+    "after": "3^{x-2}",
+    "evidence": "All four choices are equivalent forms",
+    "basis": "equivalent-form constraint; each equals 96*3^x"
+  },
+  {
+    "id": "e4fb9c4f",
+    "file": "data/captures/e4fb9c4f.json",
+    "field": "choices.A",
+    "before": "(3)^x + 1",
+    "after": "(3)^{x+1}",
+    "evidence": "54(3)^{x - 2}",
+    "basis": "equivalent-form constraint; each equals 6*3^x"
+  },
+  {
+    "id": "e4fb9c4f",
+    "file": "data/captures/e4fb9c4f.json",
+    "field": "choices.C",
+    "before": "(3)^x - 2",
+    "after": "(3)^{x-2}",
+    "evidence": "54(3)^{x - 2}",
+    "basis": "equivalent-form constraint; each equals 6*3^x"
+  },
+  {
+    "id": "e4fb9c4f",
+    "file": "data/captures/e4fb9c4f.json",
+    "field": "choices.D",
+    "before": "(3)^x - 3",
+    "after": "(3)^{x-3}",
+    "evidence": "54(3)^{x - 2}",
+    "basis": "equivalent-form constraint; each equals 6*3^x"
+  },
+  {
+    "id": "3f004201",
+    "file": "data/captures/3f004201.json",
+    "field": "choices.D",
+    "before": "5^n-1",
+    "after": "5^{n-1}",
+    "evidence": "a=6(5^{n-1})",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "62c0bc3e3d273cf21a5016b8910272f5",
+    "file": "data/test-captures/62c0bc3e3d273cf21a5016b8910272f5.json",
+    "field": "choices.A",
+    "before": "(1.5)^x+1",
+    "after": "(1.5)^{x+1}",
+    "evidence": "90(1.5)^{1-1}",
+    "basis": "equivalent-form constraint; each equals 60*1.5^x"
+  },
+  {
+    "id": "62c0bc3e3d273cf21a5016b8910272f5",
+    "file": "data/test-captures/62c0bc3e3d273cf21a5016b8910272f5.json",
+    "field": "choices.C",
+    "before": "(1.5)^x-1",
+    "after": "(1.5)^{x-1}",
+    "evidence": "90(1.5)^{1-1}",
+    "basis": "equivalent-form constraint; each equals 60*1.5^x"
+  },
+  {
+    "id": "62c0bc3e3d273cf21a5016b8910272f5",
+    "file": "data/test-captures/62c0bc3e3d273cf21a5016b8910272f5.json",
+    "field": "choices.D",
+    "before": "(1.5)^x-2",
+    "after": "(1.5)^{x-2}",
+    "evidence": "90(1.5)^{1-1}",
+    "basis": "equivalent-form constraint; each equals 60*1.5^x"
+  },
+  {
+    "id": "016db269006064beb2e856cfd1e14215",
+    "file": "data/test-captures/016db269006064beb2e856cfd1e14215.json",
+    "field": "prompt",
+    "before": "(0.38)^-t",
+    "after": "(0.38)^{-t}",
+    "evidence": "m(0.38)^{-t}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "016db269006064beb2e856cfd1e14215",
+    "file": "data/test-captures/016db269006064beb2e856cfd1e14215.json",
+    "field": "prompt",
+    "before": "(1.72)^t-1 + n",
+    "after": "(1.72)^{t-1} + n",
+    "evidence": "m(1.72)^{t-1} + n",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "9d5bd4c3ef2eaf4c53472bb695ce3cf4",
+    "file": "data/test-captures/9d5bd4c3ef2eaf4c53472bb695ce3cf4.json",
+    "field": "choices.A",
+    "before": "2^x-5",
+    "after": "2^{x-5}",
+    "evidence": "y = 2^{x-5}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "9d5bd4c3ef2eaf4c53472bb695ce3cf4",
+    "file": "data/test-captures/9d5bd4c3ef2eaf4c53472bb695ce3cf4.json",
+    "field": "choices.B",
+    "before": "2^x+5",
+    "after": "2^{x+5}",
+    "evidence": "replacing $x$ with $(x - h)$ or $(x + h)$",
+    "basis": "paired horizontal-shift distractor; separate baseline shifts C and D retained"
+  },
+  {
+    "id": "9a86d80dec8e1e91cb1d321307220b8b",
+    "file": "data/test-captures/9a86d80dec8e1e91cb1d321307220b8b.json",
+    "field": "choices.A",
+    "before": "(1.4)^x-4",
+    "after": "(1.4)^{x-4}",
+    "evidence": "y = a(1.4)^{x-4} + 12",
+    "basis": "shared exponent-shift form described in the explanation; outside constants retained"
+  },
+  {
+    "id": "9a86d80dec8e1e91cb1d321307220b8b",
+    "file": "data/test-captures/9a86d80dec8e1e91cb1d321307220b8b.json",
+    "field": "choices.B",
+    "before": "(1.4)^x-4",
+    "after": "(1.4)^{x-4}",
+    "evidence": "y = a(1.4)^{x-4} + 12",
+    "basis": "shared exponent-shift form described in the explanation; outside constants retained"
+  },
+  {
+    "id": "9a86d80dec8e1e91cb1d321307220b8b",
+    "file": "data/test-captures/9a86d80dec8e1e91cb1d321307220b8b.json",
+    "field": "choices.C",
+    "before": "(1.4)^x-4",
+    "after": "(1.4)^{x-4}",
+    "evidence": "y = a(1.4)^{x-4} + 12",
+    "basis": "shared exponent-shift form described in the explanation; outside constants retained"
+  },
+  {
+    "id": "9a86d80dec8e1e91cb1d321307220b8b",
+    "file": "data/test-captures/9a86d80dec8e1e91cb1d321307220b8b.json",
+    "field": "choices.D",
+    "before": "(1.4)^x-4",
+    "after": "(1.4)^{x-4}",
+    "evidence": "y = a(1.4)^{x-4} + 12",
+    "basis": "shared exponent-shift form described in the explanation; outside constants retained"
+  },
+  {
+    "id": "d9194a5b5da2f9a4a8f9569bba592113",
+    "file": "data/test-captures/d9194a5b5da2f9a4a8f9569bba592113.json",
+    "field": "choices.D",
+    "before": "(3)^x-2",
+    "after": "(3)^{x-2}",
+    "evidence": "f(x) = 24(3)^x",
+    "basis": "equivalent-form constraint; (135+81)*3^(x-2)=24*3^x"
+  },
+  {
+    "id": "2ef14974",
+    "file": "data/captures/2ef14974.json",
+    "field": "choices.C",
+    "before": "3^-(x+1)",
+    "after": "3^{-(x+1)}",
+    "evidence": "the exponent must be negative",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "2ef14974",
+    "file": "data/captures/2ef14974.json",
+    "field": "choices.D",
+    "before": "3^-x",
+    "after": "3^{-x}",
+    "evidence": "7(3^{0})",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "56a8f747",
+    "file": "data/captures/56a8f747.json",
+    "field": "prompt",
+    "before": "\\frac{(a^{2}/3 \\times a^{-1}/4)}{(a^{-5}/6)}",
+    "after": "\\frac{a^{\\frac{2}{3}} \\times a^{-\\frac{1}{4}}}{a^{-\\frac{5}{6}}}",
+    "evidence": "a^{\\frac{2}{3}} \\cdot a^{-\\frac{1}{4}}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "56a8f747",
+    "file": "data/captures/56a8f747.json",
+    "field": "choices.A",
+    "before": "\\frac{a^{5}}{4}",
+    "after": "a^{\\frac{5}{4}}",
+    "evidence": "a^{\\frac{5}{4}}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "56a8f747",
+    "file": "data/captures/56a8f747.json",
+    "field": "choices.C",
+    "before": "\\frac{a^{5}}{(12)}",
+    "after": "a^{\\frac{5}{12}}",
+    "evidence": "a^{\\frac{5}{12}}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "22a5b0e2",
+    "file": "data/captures/22a5b0e2.json",
+    "field": "prompt",
+    "before": "\\frac{(k^{2}/3)}{(k^{1}/6)}",
+    "after": "\\frac{k^{\\frac{2}{3}}}{k^{\\frac{1}{6}}}",
+    "evidence": "k^{\\frac{2}{3}-\\frac{1}{6}}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "22a5b0e2",
+    "file": "data/captures/22a5b0e2.json",
+    "field": "choices.D",
+    "before": "\\frac{k^{1}}{2}",
+    "after": "k^{\\frac{1}{2}}",
+    "evidence": "k^{\\frac{1}{2}}",
+    "basis": "saved-explanation"
+  },
+  {
+    "id": "5290336c",
+    "file": "data/captures/5290336c.json",
+    "field": "choices.A",
+    "before": "\\frac{Q^{1}}{2}",
+    "after": "Q^{\\frac{1}{2}}",
+    "evidence": "Q^{\\frac{1}{2}}",
+    "basis": "shared growth-factor term in paired +/-1 options; explanation derives Q^(1/2)"
+  },
+  {
+    "id": "5290336c",
+    "file": "data/captures/5290336c.json",
+    "field": "choices.B",
+    "before": "\\frac{Q^{1}}{2}",
+    "after": "Q^{\\frac{1}{2}}",
+    "evidence": "Q^{\\frac{1}{2}}",
+    "basis": "shared growth-factor term in paired +/-1 options; explanation derives Q^(1/2)"
+  },
+  {
+    "id": "9b7d018a2c59d6321aad2f57e8f9cf0e",
+    "file": "data/test-captures/9b7d018a2c59d6321aad2f57e8f9cf0e.json",
+    "field": "choices.A",
+    "before": "\\frac{Q^{1}}{3}",
+    "after": "Q^{\\frac{1}{3}}",
+    "evidence": "Q^{\\frac{1}{3}}",
+    "basis": "shared growth-factor term in parallel options; explanation derives Q^(1/3)"
+  },
+  {
+    "id": "9b7d018a2c59d6321aad2f57e8f9cf0e",
+    "file": "data/test-captures/9b7d018a2c59d6321aad2f57e8f9cf0e.json",
+    "field": "choices.C",
+    "before": "\\frac{Q^{1}}{3}",
+    "after": "Q^{\\frac{1}{3}}",
+    "evidence": "Q^{\\frac{1}{3}}",
+    "basis": "shared growth-factor term in parallel options; explanation derives Q^(1/3)"
+  },
+  {
+    "id": "9b7d018a2c59d6321aad2f57e8f9cf0e",
+    "file": "data/test-captures/9b7d018a2c59d6321aad2f57e8f9cf0e.json",
+    "field": "choices.D",
+    "before": "\\frac{Q^{1}}{3}",
+    "after": "Q^{\\frac{1}{3}}",
+    "evidence": "Q^{\\frac{1}{3}}",
+    "basis": "shared growth-factor term in parallel options; explanation derives Q^(1/3)"
+  },
+  {
+    "id": "016db269006064beb2e856cfd1e14215",
+    "file": "data/test-captures/016db269006064beb2e856cfd1e14215.json",
+    "field": "prompt",
+    "before": "$t > 0$",
+    "after": "$t \\ge 0$",
+    "evidence": "The minimum value occurs at the left endpoint: $h(0)",
+    "basis": "align the introductory domain with the explicit t >= 0 condition later in the question and the saved minimum-at-zero explanation"
+  }
+]

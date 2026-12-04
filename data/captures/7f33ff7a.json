@@ -10,7 +10,7 @@
   "difficulty": "Medium",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "$$y = 2^x-2 - 7$$\n\nFor which of the following tables are all the values of $x$ and their corresponding values of $y$ solutions to the given equation?",
+  "prompt": "$$y = 2^{x-2} - 7$$\n\nFor which of the following tables are all the values of $x$ and their corresponding values of $y$ solutions to the given equation?",
   "choices": {
     "A": "[Table 1]",
     "B": "[Table 2]",

@@ -12,8 +12,8 @@
   "passage": "",
   "prompt": "In the $xy$-plane, the graph of the equation $y = 2^x$ is translated $5$ units to the right. What is an equation of the resulting graph?",
   "choices": {
-    "A": "$y = 2^x-5$",
-    "B": "$y = 2^x+5$",
+    "A": "$y = 2^{x-5}$",
+    "B": "$y = 2^{x+5}$",
     "C": "$y = 2^x - 5$",
     "D": "$y = 2^x + 5$"
   },
