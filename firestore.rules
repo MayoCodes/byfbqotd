@@ -396,6 +396,93 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+    // A cryptographically random invitation is claimed once by an isolated
+    // anonymous Firebase session. Submitted modules can never be rewritten.
+    match /friprepGuestTests/{linkId} {
+      function guest() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+      function moduleSpec(m,n) {
+        return m is map && m.keys().hasOnly(['number','title','minutes','questionIds'])
+          && m.number == n && m.title is string && m.title.size() <= 160
+          && m.minutes == (n <= 2 ? 32 : 35)
+          && m.questionIds is list && m.questionIds.size() == (n <= 2 ? 27 : 22)
+          && m.questionIds.toSet().size() == m.questionIds.size();
+      }
+      function firstModule() { return getAfter(/databases/$(database)/documents/friprepGuestTests/$(linkId)/modules/0).data; }
+      allow get: if teacher() || (guest() &&
+        (!exists(/databases/$(database)/documents/friprepGuestTests/$(linkId))
+          || resource.data.status == 'unused' || resource.data.claimedBy == request.auth.uid));
+      allow list: if teacher();
+      allow create: if teacher() && linkId.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasAll(['testId','title','modules','label','createdBy','createdAt','expiresAt','status','claimedBy','guestName','claimedAt','completedAt'])
+        && request.resource.data.keys().hasOnly(['testId','title','modules','label','createdBy','createdAt','expiresAt','status','claimedBy','guestName','claimedAt','completedAt'])
+        && request.resource.data.testId is string && request.resource.data.testId.size() <= 80
+        && request.resource.data.title is string && request.resource.data.title.size() <= 160
+        && request.resource.data.label is string && request.resource.data.label.size() <= 100
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(31,'d')
+        && request.resource.data.modules is list && request.resource.data.modules.size() == 4
+        && moduleSpec(request.resource.data.modules[0],1) && moduleSpec(request.resource.data.modules[1],2)
+        && moduleSpec(request.resource.data.modules[2],3) && moduleSpec(request.resource.data.modules[3],4)
+        && request.resource.data.status == 'unused' && request.resource.data.claimedBy == null
+        && request.resource.data.guestName == '' && request.resource.data.claimedAt == null && request.resource.data.completedAt == null;
+      allow update: if
+        (teacher() && resource.data.status == 'unused'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'revoked')
+        || (guest() && resource.data.status == 'unused' && resource.data.expiresAt > request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','claimedBy','guestName','claimedAt'])
+          && request.resource.data.status == 'claimed' && request.resource.data.claimedBy == request.auth.uid
+          && request.resource.data.guestName is string && request.resource.data.guestName.size() > 0 && request.resource.data.guestName.size() <= 80
+          && request.resource.data.claimedAt == request.time && firstModule().startedAt == request.time && firstModule().status == 'active')
+        || (guest() && resource.data.status == 'claimed' && resource.data.claimedBy == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt'])
+          && request.resource.data.status == 'completed' && request.resource.data.completedAt == request.time
+          && getAfter(/databases/$(database)/documents/friprepGuestTests/$(linkId)/modules/3).data.status == 'submitted'
+          && getAfter(/databases/$(database)/documents/friprepGuestTests/$(linkId)/modules/3).data.submittedAt == request.time);
+      allow delete: if false;
+      match /modules/{moduleIndex} {
+        function invitation() { return get(/databases/$(database)/documents/friprepGuestTests/$(linkId)).data; }
+        function own() { return guest() && invitation().claimedBy == request.auth.uid; }
+        function spec() { return invitation().modules[int(moduleIndex)]; }
+        function expired() { return request.time >= resource.data.startedAt + duration.value(resource.data.durationSeconds,'s'); }
+        function checkpoint() {
+          let next=request.resource.data;
+          return next.answers is map && next.answers.keys().hasOnly(resource.data.questionIds)
+            && next.stats is map && next.stats.keys().hasOnly(resource.data.questionIds)
+            && next.marked is list && next.marked.size() <= 30 && next.marked.hasOnly(resource.data.questionIds)
+            && next.eliminated is map && next.eliminated.keys().hasOnly(resource.data.questionIds)
+            && next.events is list && next.events.size() <= 200
+            && next.awayCount is int && next.awayCount >= resource.data.awayCount && next.awayCount <= 1000000
+            && next.lastQuestionId in resource.data.questionIds
+            && next.revision == resource.data.revision + 1 && next.clockAt == request.time;
+        }
+        allow get: if teacher() || own();
+        allow list: if teacher();
+        allow create: if guest() && moduleIndex.matches('^[0-3]$')
+          && getAfter(/databases/$(database)/documents/friprepGuestTests/$(linkId)).data.claimedBy == request.auth.uid
+          && getAfter(/databases/$(database)/documents/friprepGuestTests/$(linkId)).data.status == 'claimed'
+          && (moduleIndex == '0' ? invitation().status == 'unused' && invitation().expiresAt > request.time
+            : own() && invitation().status == 'claimed'
+              && get(/databases/$(database)/documents/friprepGuestTests/$(linkId)/modules/$(string(int(moduleIndex)-1))).data.status == 'submitted')
+          && request.resource.data.keys().hasOnly(['status','startedAt','clockAt','durationSeconds','questionIds','answers','stats','marked','eliminated','events','awayCount','lastQuestionId','revision'])
+          && request.resource.data.status == 'active' && request.resource.data.startedAt == request.time && request.resource.data.clockAt == request.time
+          && request.resource.data.durationSeconds == spec().minutes * 60 && request.resource.data.questionIds == spec().questionIds
+          && request.resource.data.lastQuestionId == spec().questionIds[0]
+          && request.resource.data.answers == {} && request.resource.data.stats == {} && request.resource.data.marked == []
+          && request.resource.data.eliminated == {} && request.resource.data.events == []
+          && request.resource.data.awayCount == 0 && request.resource.data.revision == 0;
+        allow update: if own() && invitation().status == 'claimed' && resource.data.status == 'active' && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clockAt']) && request.resource.data.clockAt == request.time)
+          || (!expired() && checkpoint() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers','stats','marked','eliminated','events','awayCount','lastQuestionId','revision','clockAt']))
+          || (checkpoint() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers','stats','marked','eliminated','events','awayCount','lastQuestionId','revision','clockAt','status','submitReason','submittedAt'])
+            && request.resource.data.status == 'submitted' && request.resource.data.submittedAt == request.time
+            && (moduleIndex != '3' || getAfter(/databases/$(database)/documents/friprepGuestTests/$(linkId)).data.status == 'completed')
+            && ((!expired() && request.resource.data.submitReason == 'manual')
+              || (expired() && request.resource.data.submitReason == 'time-expired' && request.resource.data.answers == resource.data.answers)))
+        );
+        allow delete: if false;
+      }
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

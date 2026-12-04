@@ -1,5 +1,6 @@
 import {assignmentVisibleTo} from './assignment-audience.js';
 import {firebaseConfig} from './firebase-config.js';
+import {guestManifest} from './guest-test-model.js';
 import {codeHash,newCode,isTeacher,friendlyAccountError} from './account-model.js';
 let sdk,auth,db,boot,version=0,unsubProfile,unsubProgress,unsubPlanner;
 let state={loading:true,user:null,profile:null,progress:{},planner:{},error:''};const listeners=new Set();
@@ -30,6 +31,13 @@ function requireTeacher(){if(!isTeacher(state.user))throw Error('Teacher access 
 export async function generateActivation(label='Student access'){
  requireTeacher();const code=newCode(),hash=await codeHash(code);await sdk.setDoc(ref('friprepActivationCodes',hash),{label:label.trim().slice(0,100)||'Student access',createdBy:state.user.uid,createdAt:now(),expiresAt:sdk.Timestamp.fromMillis(Date.now()+30*86400000),usedBy:null,enabled:true});return code;
 }
+export async function generateGuestTest(test,label=''){
+ requireTeacher();const id=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+ await sdk.setDoc(ref('friprepGuestTests',id),{...guestManifest(test),label:label.trim().slice(0,100),createdBy:state.user.uid,createdAt:now(),expiresAt:sdk.Timestamp.fromMillis(Date.now()+30*86400000),status:'unused',claimedBy:null,guestName:'',claimedAt:null,completedAt:null});
+ return id;
+}
+export async function listGuestTests(){requireTeacher();return docs(await sdk.getDocs(sdk.query(sdk.collection(db,'friprepGuestTests'),sdk.orderBy('createdAt','desc'),sdk.limit(50))));}
+export async function revokeGuestTest(id){requireTeacher();await sdk.updateDoc(ref('friprepGuestTests',id),{status:'revoked'});}
 export async function activate(code){
  const uid=state.user.uid,hash=await codeHash(code),codeRef=ref('friprepActivationCodes',hash);
  await sdk.runTransaction(db,async tx=>{const snap=await tx.get(codeRef),value=snap.data();if(!snap.exists()||!value.enabled||value.usedBy||value.expiresAt.toMillis()<Date.now())throw Error('That activation code is invalid, expired, or already used. Ask your teacher for a new code.');tx.update(codeRef,{usedBy:uid});tx.set(ref('friprepActivationClaims',uid),{codeHash:hash,activatedAt:now()});tx.update(ref('friprepUsers',uid),{activated:true});});
