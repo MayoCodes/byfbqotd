@@ -10,7 +10,7 @@
   "difficulty": "Medium",
   "format": "Student-produced response",
   "passage": "",
-  "prompt": "The function $f$ is defined $f(x) = (3x-9)/((x+7)(x-4))$. If $f(b+2)=0$, where $b$ is a constant, what is the value of $b$?",
+  "prompt": "The function $f$ is defined $f(x) = \\frac{3x-9}{(x+7)(x-4)}$. If $f(b+2)=0$, where $b$ is a constant, what is the value of $b$?",
   "choices": {},
   "correctAnswer": "$$1$$",
   "explanation": "The correct answer is $1$. A rational function equals zero when its numerator equals zero and its denominator does not equal zero. The function is defined as $f(x) = \\frac{3x-9}{(x+7)(x-4)}$. To find the value of $b$ such that $f(b+2)=0$, substitute $x = b+2$ into the function. The numerator becomes $3(b+2)-9 = 3b+6-9 = 3b-3$. For the function to equal zero, set the numerator equal to zero: $3b-3=0$. Solving this equation gives $3b=3$, so $b=1$. To verify this is valid, check that the denominator is not zero when $x=b+2=3$: $(3+7)(3-4) = (10)(-1) = -10 \\neq 0$. Therefore, $b=1$.",

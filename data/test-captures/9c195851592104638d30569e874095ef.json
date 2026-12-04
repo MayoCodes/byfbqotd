@@ -15,7 +15,7 @@
     "A": "$P = 120\\frac{(1.50)^{1}}{(20)}$",
     "B": "$P = 120\\frac{(2.50)^{1}}{(20)}$",
     "C": "$P = 120(1.50)^{3}t$",
-    "D": "$P = 120(2.50)^{3}t$"
+    "D": "$P = 120(2.50)^{3t}$"
   },
   "correctAnswer": "D",
   "explanation": "Choice D is correct. An exponential growth model has the form $P = P_0 \\cdot b^t$, where $P_0$ is the initial value and $b$ is the growth factor per time unit. The problem states that $120$ bacteria were present when observation started, so $P_0 = 120$. The phrase 'increased by $150\\%$ of the estimated population' means the new population equals the original population plus $150\\%$ of the original population: $P_{\\text{new}} = P_{\\text{old}} + 1.50 \\cdot P_{\\text{old}} = 2.50 \\cdot P_{\\text{old}}$. Therefore, the growth factor per $20$-minute period is $b = 2.50$. Since $t$ is measured in hours and the growth occurs every $20$ minutes, there are $\\frac{60}{20} = 3$ periods of $20$ minutes in each hour. Thus, in $t$ hours, there are $3t$ growth periods. The model becomes $P = 120(2.50)^{3t}$, which matches Choice D.",

@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "[Table 1]\n\nThe table shows three values of $x$ and their corresponding values of $h(x)$, where $h(x) = (g(x))/(x - 3)$ and $g$ is a quadratic function. The function $g$ is defined by $g(x) = ax^{2} + bx + c$, where $a$, $b$, and $c$ are constants. What is the value of $a + b + c$?",
+  "prompt": "[Table 1]\n\nThe table shows three values of $x$ and their corresponding values of $h(x)$, where $h(x) = \\frac{g(x)}{x - 3}$ and $g$ is a quadratic function. The function $g$ is defined by $g(x) = ax^{2} + bx + c$, where $a$, $b$, and $c$ are constants. What is the value of $a + b + c$?",
   "choices": {
     "A": "$-15$",
     "B": "$-12$",

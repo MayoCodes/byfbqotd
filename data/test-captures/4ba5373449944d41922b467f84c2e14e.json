@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "Which expression is equivalent to $\\frac{(y + 17)}{(x - 8)} + (y(x - 8))/(x^{2}y - 8xy)$?",
+  "prompt": "Which expression is equivalent to $\\frac{(y + 17)}{(x - 8)} + \\frac{y(x - 8)}{x^{2}y - 8xy}$?",
   "choices": {
     "A": "$\\frac{(xy^{2} + 18xy - 8y)}{(x^{2}y - 8xy)}$",
     "B": "$\\frac{(xy + 15y + 17)}{(x^{2}y - 8xy + x - 8)}$",

@@ -23,6 +23,10 @@ function normalizeRoots(tex,level=0){
 // percent starts a comment, which hides both the symbol and the rest of the line.
 // Preserve existing escapes; an even run of backslashes leaves percent unescaped.
 function normalizeMathSource(tex){
+  const cases=tex.match(/^\s*cases\s+([\s\S]+?)\s+cases\s*$/);
+  if(cases&&cases[1].includes('\\\\')&&cases[1].includes('='))tex='\\begin{cases}'+cases[1]+'\\end{cases}';
+  const array=tex.match(/^\s*array\s*(\|?[clr](?:\|[clr])*\|?)\s+([\s\S]+?)\s+array\s*$/);
+  if(array&&array[2].includes('&'))tex='\\begin{array}{'+array[1]+'}'+array[2].replace(/\\\\\s*$/,'')+'\\end{array}';
   const aligned=tex.match(/^\s*aligned\s+([\s\S]+?)\s+aligned\s*$/);
   if(aligned&&aligned[1].includes('&'))tex='\\begin{aligned}'+aligned[1]+'\\end{aligned}';
   return normalizeRoots(tex).replace(/(\\*)%/g,(match,slashes)=>slashes+(slashes.length%2?'':'\\')+'%');

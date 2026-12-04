@@ -1,0 +1,390 @@
+{
+  "scope": "Desktop formatting of Tests 1–8 and 10–12; Test 9 audited separately",
+  "questionCount": 1078,
+  "moduleCount": 44,
+  "desktop": {
+    "width": 1280,
+    "checked": 1078,
+    "failures": [],
+    "checks": [
+      "question navigation",
+      "math rendering",
+      "image loading",
+      "visual references",
+      "source underlines",
+      "bullet lists",
+      "page and answer-panel width"
+    ]
+  },
+  "mobile": "Stopped at user request; not part of this completed audit",
+  "sourceRenderChecks": {
+    "allTwelveTests": 1176,
+    "automatedTestsPassed": 137,
+    "buildPassed": true
+  },
+  "changedQuestionRecords": 27,
+  "sharedFormatterRepairs": [
+    "captured cases become structured systems",
+    "captured array tables become structured tables"
+  ],
+  "basis": "Stored captures, saved explanations, and rendered browser UI; original full review access remains Plus-locked",
+  "modules": [
+    {
+      "test": "1",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "1",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "1",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "1",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "2",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "2",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "2",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "2",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "3",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "3",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "3",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "3",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "4",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "4",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "4",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "4",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "5",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "5",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "5",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "5",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "6",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "6",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "6",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "6",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "7",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "7",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "7",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "7",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "8",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "8",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "8",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "8",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "10",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "10",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "10",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "10",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "11",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "11",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "11",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "11",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "12",
+      "module": 1,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "12",
+      "module": 2,
+      "checked": 27,
+      "failures": 0
+    },
+    {
+      "test": "12",
+      "module": 3,
+      "checked": 22,
+      "failures": 0
+    },
+    {
+      "test": "12",
+      "module": 4,
+      "checked": 22,
+      "failures": 0
+    }
+  ],
+  "unconfirmed": [
+    {
+      "test": "2",
+      "module": 4,
+      "question": 10,
+      "id": "81ae6489073cececed08d35731a845ee",
+      "fields": [
+        "choices.B",
+        "choices.D"
+      ],
+      "issue": "Wrong-choice t+2.5 may be a whole exponent or a baseline addition; saved explanation confirms only C.",
+      "capturedFields": {
+        "choices.B": "$P = 500(0.35)^t+2.5$",
+        "choices.D": "$P = 500(0.65)^t+2.5$"
+      }
+    },
+    {
+      "test": "8",
+      "module": 4,
+      "question": 20,
+      "id": "fc8179330418c8d7bb5bf151a6e547ec",
+      "fields": [
+        "choices.A",
+        "choices.D"
+      ],
+      "issue": "Wrong-choice 4t exponent scope is not established by the saved explanation, which confirms C.",
+      "capturedFields": {
+        "choices.A": "$C = 500(2.50)^{4}t$",
+        "choices.D": "$C = 500(1.50)^{4}t$"
+      }
+    },
+    {
+      "test": "10",
+      "module": 4,
+      "question": 17,
+      "id": "9c195851592104638d30569e874095ef",
+      "fields": [
+        "choices.A",
+        "choices.B",
+        "choices.C"
+      ],
+      "issue": "Wrong-choice fractional/time exponent scopes are not established by the saved explanation. Correct D is restored from explicit evidence.",
+      "capturedFields": {
+        "choices.A": "$P = 120\\frac{(1.50)^{1}}{(20)}$",
+        "choices.B": "$P = 120\\frac{(2.50)^{1}}{(20)}$",
+        "choices.C": "$P = 120(1.50)^{3}t$"
+      }
+    },
+    {
+      "test": "12",
+      "module": 4,
+      "question": 17,
+      "id": "883a235ac876e0005bd3f5224f361da6",
+      "fields": [
+        "choices.A",
+        "choices.C",
+        "choices.D"
+      ],
+      "issue": "Wrong-choice exponent scopes are not established by the saved explanation. Correct B is restored from explicit evidence.",
+      "capturedFields": {
+        "choices.A": "$P(x) = 1209.6(1.002)^{3}x-18$",
+        "choices.C": "$P(x) = 1209.6(1.002)^{3}x-6$",
+        "choices.D": "$P(x) = 1209.6(1.002)^\\frac{x}{3} - 6$"
+      }
+    },
+    {
+      "test": "7",
+      "module": 3,
+      "question": 3,
+      "id": "243c9fd4a436c215efc786450540c594",
+      "fields": [
+        "choices.A"
+      ],
+      "issue": "Wrong-choice h^1/2 could be a fractional power or an ordinary quotient. Saved explanation confirms B only; captured A is preserved.",
+      "capturedFields": {
+        "choices.A": "$b = \\frac{h^{1}}{2}$"
+      }
+    }
+  ],
+  "priorTest9Unconfirmed": [
+    {
+      "id": "c5a94542ccdac4248cbb4f23914c8be4",
+      "module": 3,
+      "question": 18,
+      "fields": [
+        "choices.B",
+        "choices.D"
+      ],
+      "issue": "The capture shows an exponent 2 followed by baseline x. The saved explanation confirms only choice C, so the exact original distractor exponent scope cannot be verified. Captured distractors preserved.",
+      "source": "https://cooksat.com/practice-test-review/9?questionId=9020d15c",
+      "sourceCheck": "Original full question review requires CookSAT Plus; no attempt to bypass this access requirement."
+    }
+  ]
+}

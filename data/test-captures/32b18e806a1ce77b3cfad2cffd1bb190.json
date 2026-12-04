@@ -10,7 +10,7 @@
   "difficulty": "Medium",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "$$\\frac{4}{(x-3)} + \\frac{2}{(x+7)} = (px+q)/((x-3)(x+7))$$\n\nThe equation above is true for all $x > 3$, where $p$ and $q$ are positive constants. What is the value of $pq$?",
+  "prompt": "$$\\frac{4}{(x-3)} + \\frac{2}{(x+7)} = \\frac{px+q}{(x-3)(x+7)}$$\n\nThe equation above is true for all $x > 3$, where $p$ and $q$ are positive constants. What is the value of $pq$?",
   "choices": {
     "A": "$132$",
     "B": "$22$",

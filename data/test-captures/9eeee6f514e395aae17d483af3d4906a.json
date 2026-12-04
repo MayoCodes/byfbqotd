@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "$$y = (6(x-3)(x+2)(4x+c))/((x+8)(x+c))$$\n\nIn the $xy$-plane, the graph of the given equation, where $c$ is a constant, does not have a $y$-intercept. What is the value of $c$?",
+  "prompt": "$$y = \\frac{6(x-3)(x+2)(4x+c)}{(x+8)(x+c)}$$\n\nIn the $xy$-plane, the graph of the given equation, where $c$ is a constant, does not have a $y$-intercept. What is the value of $c$?",
   "choices": {
     "A": "$-8$",
     "B": "$-2$",

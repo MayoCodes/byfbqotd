@@ -13,7 +13,7 @@
   "prompt": "A certain bacteria culture exhibits a special growth rate for the first $6$ hours the culture is monitored followed by a lower growth rate for the remainder of the time. Dr. Chen started monitoring one of these cultures with an original population of $1200$ bacteria. $6$ hours after monitoring began, the population had increased by $0.8%$ of the original population. $9$ hours after monitoring began, the population had increased by an additional $0.2%$ of the population at the end of the first 6 hours. Every $3$ hours after the first $9$ hours, the population had increased by an additional $0.2%$ of the population $3$ hours before. Which of the following equations could represent the population $P(x)$, in number of bacteria, $x$ hours after monitoring began, where $x \\ge 6$?",
   "choices": {
     "A": "$P(x) = 1209.6(1.002)^{3}x-18$",
-    "B": "$P(x) = 1209.6(1.002)^\\frac{x}{3} - 2$",
+    "B": "$P(x) = 1209.6(1.002)^{\\frac{x}{3} - 2}$",
     "C": "$P(x) = 1209.6(1.002)^{3}x-6$",
     "D": "$P(x) = 1209.6(1.002)^\\frac{x}{3} - 6$"
   },

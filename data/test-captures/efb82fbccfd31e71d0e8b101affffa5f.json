@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "[Table 1]\n\nThe table shows three values of $x$ and their corresponding values of $g(x)$, where $g(x) = (f(x))/(x+3)$ and $f$ is a linear function. What is the $y$-intercept of the graph of $y = f(x)$ in the $xy$-plane?",
+  "prompt": "[Table 1]\n\nThe table shows three values of $x$ and their corresponding values of $g(x)$, where $g(x) = \\frac{f(x)}{x+3}$ and $f$ is a linear function. What is the $y$-intercept of the graph of $y = f(x)$ in the $xy$-plane?",
   "choices": {
     "A": "$(0, 45)$",
     "B": "$(0, 9)$",

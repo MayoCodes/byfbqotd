@@ -10,7 +10,7 @@
   "difficulty": "Hard",
   "format": "Multiple choice",
   "passage": "",
-  "prompt": "$$g(t)=5000(1.003)^{4}t$$\n\nThe given function $g$ models the value of an investment account, in dollars, $t$ years after it is opened. Which statement is the best interpretation of $(1.003)^{4}t$?",
+  "prompt": "$$g(t)=5000(1.003)^{4t}$$\n\nThe given function $g$ models the value of an investment account, in dollars, $t$ years after it is opened. Which statement is the best interpretation of $(1.003)^{4t}$?",
   "choices": {
     "A": "At the end of every $3$-month interval, the value increases by about $0.3%$ of the value at the beginning of the $3$-month interval.",
     "B": "Every $4$ months, the value increases by about $$3$.",
