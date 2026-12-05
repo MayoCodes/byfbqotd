@@ -491,8 +491,9 @@ service cloud.firestore {
       match /members/{uid} {
         allow read: if guest();
         allow create, update: if guest() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['name','seenAt'])
+          && request.resource.data.keys().hasOnly(['name','seenAt','sharing'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.sharing is bool
           && request.resource.data.seenAt == request.time;
         allow delete: if guest() && request.auth.uid == uid;
       }

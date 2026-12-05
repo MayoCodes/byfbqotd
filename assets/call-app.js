@@ -6,7 +6,7 @@ import {
   joinCall, watchMembers, heartbeat, leaveCall, watchSignals,
   sendSignal, watchStrokes, addStroke, deleteStrokes
 } from './call-store.js';
-import { createMesh } from './call-media.js';
+import { createMesh, loadIceServers } from './call-media.js';
 
 const root = document.getElementById('call-root');
 let room = roomFromLocation();
@@ -43,8 +43,13 @@ root.innerHTML = `
         <button type="button" id="call-leave" class="call-btn danger">Leave</button>
       </div>
     </div>
-    <div class="call-videos" id="call-videos"><p class="call-hint" id="call-hint">Nobody else is here yet. Share the link, or share your screen.</p></div>
-    <div class="call-people" id="call-people"></div>
+    <div class="call-screen" id="call-screen">
+      <video id="stage-video" autoplay playsinline muted></video>
+      <p class="call-screen-empty" id="stage-empty">Nobody is sharing a screen yet.</p>
+      <span class="call-screen-label" id="stage-label" hidden></span>
+    </div>
+    <div class="call-thumbs" id="call-thumbs"></div>
+    <p class="call-note" id="call-note"></p>
   </section>
   <aside class="call-board">
     <div class="call-board-bar">
@@ -65,10 +70,12 @@ root.innerHTML = `
 const gate = document.getElementById('call-gate');
 const gateError = document.getElementById('call-gate-error');
 const layout = document.getElementById('call-layout');
-const videos = document.getElementById('call-videos');
-const hint = document.getElementById('call-hint');
+const stageVideo = document.getElementById('stage-video');
+const stageEmpty = document.getElementById('stage-empty');
+const stageLabel = document.getElementById('stage-label');
+const thumbs = document.getElementById('call-thumbs');
+const callNote = document.getElementById('call-note');
 const status = document.getElementById('call-status');
-const people = document.getElementById('call-people');
 const canvas = document.getElementById('board');
 const boardNote = document.getElementById('board-note');
 const ctx = canvas.getContext('2d');
@@ -76,8 +83,9 @@ const ctx = canvas.getContext('2d');
 let uid = '', mesh = null, screenStream = null, micStream = null;
 let strokes = [], current = null, tool = 'pen', color = COLORS[0], width = WIDTHS[1];
 let heartbeatTimer = null, unsubs = [];
-const tiles = new Map();
-const memberNames = new Map();
+let members = [];
+const peers = new Map();
+const retries = new Map();
 
 /* ---------- whiteboard ---------- */
 
@@ -129,7 +137,7 @@ canvas.addEventListener('pointermove', event => {
   const point = localPoint(event);
   const points = current.points, lastX = points[points.length - 2], lastY = points[points.length - 1];
   if (Math.abs(point[0] - lastX) + Math.abs(point[1] - lastY) < 4) return;
-  current.points.push(point[0], point[1]);
+  points.push(point[0], point[1]);
   paint();
 });
 function finishStroke() {
@@ -167,66 +175,81 @@ document.getElementById('board-clear').addEventListener('click', async () => {
   await deleteStrokes(room, strokes.map(stroke => stroke.id)).catch(() => { });
 });
 
-/* ---------- videos ---------- */
+/* ---------- stage and people ---------- */
 
-function tile(id, label) {
-  if (tiles.has(id)) { tiles.get(id).label.textContent = label; return tiles.get(id); }
-  const wrapper = document.createElement('div');
-  wrapper.className = 'call-tile';
-  const video = document.createElement('video');
-  video.autoplay = true;
-  video.playsInline = true;
-  video.muted = id === 'self';
-  const caption = document.createElement('span');
-  caption.className = 'call-tile-label';
-  caption.textContent = label;
-  wrapper.append(video, caption);
-  videos.append(wrapper);
-  const entry = { wrapper, video, label: caption, audio: null };
-  tiles.set(id, entry);
-  return entry;
+function active() { return members.filter(member => Date.now() - member.seenAtMs < 90000); }
+function nameOf(id) { if (id === uid) return name + ' (you)'; return members.find(member => member.id === id)?.name || 'Guest'; }
+
+function renderThumbs() {
+  const visible = [{ id: uid, mine: true }, ...active().filter(member => member.id !== uid)];
+  thumbs.innerHTML = '';
+  visible.forEach(person => {
+    const tile = document.createElement('div');
+    tile.className = 'call-thumb' + (person.mine ? ' is-mine' : '');
+    const sharing = person.mine ? !!screenStream : !!active().find(member => member.id === person.id)?.sharing;
+    tile.innerHTML = `<span class="call-avatar">${(nameOf(person.id).trim()[0] || '?').toUpperCase()}</span>
+      <span class="call-thumb-name">${nameOf(person.id)}</span>
+      ${sharing ? '<span class="call-thumb-badge">sharing</span>' : ''}`;
+    thumbs.append(tile);
+  });
 }
 
-function dropTile(id) {
-  const entry = tiles.get(id);
-  if (!entry) return;
-  entry.video.srcObject = null;
-  entry.wrapper.remove();
-  tiles.delete(id);
-  if (![...tiles.keys()].some(key => key !== 'self')) hint.hidden = false;
+function sharerId() {
+  if (screenStream) return 'self';
+  const sharing = active().filter(member => member.sharing && member.id !== uid).sort((a, b) => b.seenAtMs - a.seenAtMs);
+  return sharing.length ? sharing[0].id : '';
 }
 
-function showStream(id, label, stream) {
-  const entry = tile(id, label);
-  if (entry.video.srcObject !== stream) entry.video.srcObject = stream;
-  if (id !== 'self' && !entry.audio) {
+function updateStage() {
+  const sharer = sharerId();
+  if (!sharer) {
+    stageVideo.srcObject = null;
+    stageVideo.hidden = true;
+    stageEmpty.hidden = false;
+    stageLabel.hidden = true;
+    return;
+  }
+  const stream = sharer === 'self' ? screenStream : peers.get(sharer)?.stream || null;
+  if (!stream) {
+    stageVideo.hidden = true;
+    stageEmpty.hidden = false;
+    stageEmpty.textContent = nameOf(sharer) + ' is sharing, but the connection has not opened yet.';
+    return;
+  }
+  stageVideo.hidden = false;
+  stageEmpty.hidden = true;
+  stageLabel.hidden = false;
+  if (stageVideo.srcObject !== stream) stageVideo.srcObject = stream;
+  stageVideo.play?.().catch(() => { });
+  stageLabel.textContent = sharer === 'self' ? 'You are sharing your screen' : nameOf(sharer) + ' is sharing their screen';
+}
+
+function peerStream(peerId, stream) {
+  const entry = peers.get(peerId) || {};
+  entry.stream = stream;
+  if (!entry.audio) {
     const audio = document.createElement('audio');
     audio.autoplay = true;
     audio.srcObject = stream;
     audio.hidden = true;
-    videos.append(audio);
+    document.body.append(audio);
     entry.audio = audio;
   }
-  entry.video.play?.().catch(() => { });
-  hint.hidden = true;
+  peers.set(peerId, entry);
+  updateStage();
+}
+
+function dropPeer(peerId) {
+  const entry = peers.get(peerId);
+  if (!entry) return;
+  entry.audio?.remove();
+  peers.delete(peerId);
+  updateStage();
 }
 
 /* ---------- call ---------- */
 
 function setStatus(text) { status.textContent = text; }
-
-function describing(state) {
-  if (state === 'connected') return 'connected';
-  if (state === 'failed' || state === 'disconnected') return 'reconnecting…';
-  return 'connecting…';
-}
-
-function renderPeople(members) {
-  const fresh = members.filter(member => Date.now() - member.seenAtMs < 90000);
-  people.textContent = fresh.length
-    ? fresh.map(member => member.id === uid ? `${member.name} (you)` : member.name).join(' · ')
-    : '';
-}
 
 function startPeer(peerId) {
   if (peerId === uid || !mesh) return;
@@ -234,34 +257,37 @@ function startPeer(peerId) {
   if (uid < peerId) mesh.offer(peerId).catch(error => console.warn('Call offer failed', error));
 }
 
+function note(text) { callNote.textContent = text; }
+
 async function connect() {
   uid = await joinCall(room, name);
+  const ice = await loadIceServers();
   mesh = createMesh({
+    iceServers: ice.servers,
     send: (to, kind, payload) => sendSignal(room, uid, to, kind, payload).catch(() => { }),
-    onStream: (peerId, stream) => showStream(peerId, memberNames.get(peerId) || 'Guest', stream),
+    onStream: (peerId, stream) => peerStream(peerId, stream),
     onState: (peerId, state) => {
-      if (state === 'connected') setStatus('In call');
+      if (state === 'connected') { setStatus('In call'); note(''); return; }
       if (state === 'failed') {
-        setStatus('Direct connection failed — retrying…');
-        // Only the offering side restarts, so the two peers never collide.
-        setTimeout(() => { if (uid < peerId) mesh.reoffer(peerId).catch(() => { }); }, 3000);
+        const attempts = (retries.get(peerId) || 0) + 1;
+        retries.set(peerId, attempts);
+        setStatus(attempts > 2 ? 'Could not reach ' + nameOf(peerId) + ' directly' : 'Trying to reach ' + nameOf(peerId) + ' again…');
+        note('If this keeps failing: two tabs on the same computer often cannot reach each other, so try two separate devices. Networks that block direct connections need a relay — the call falls back to one when this site has TURN credentials configured.');
+        if (attempts <= 2) setTimeout(() => { if (uid < peerId) mesh.reoffer(peerId).catch(() => { }); }, attempts * 4000);
       }
     },
-    onClose: peerId => dropTile(peerId)
+    onClose: peerId => dropPeer(peerId)
   });
   unsubs.push(watchSignals(room, uid, (from, kind, payload) => { mesh.signal(from, kind, payload).catch(error => console.warn('Call signal failed', error)); }));
-  unsubs.push(watchMembers(room, members => {
-    const fresh = members.filter(member => Date.now() - member.seenAtMs < 90000);
-    memberNames.clear();
-    fresh.forEach(member => memberNames.set(member.id, member.name));
-    renderPeople(members);
-    fresh.filter(member => member.id !== uid).forEach(member => startPeer(member.id));
-    [...tiles.keys()].filter(id => id !== 'self').forEach(id => {
-      if (!fresh.some(member => member.id === id)) dropTile(id);
-    });
+  unsubs.push(watchMembers(room, list => {
+    members = list;
+    renderThumbs();
+    active().filter(member => member.id !== uid).forEach(member => startPeer(member.id));
+    [...peers.keys()].forEach(id => { if (!active().some(member => member.id === id)) dropPeer(id); });
+    updateStage();
   }));
   unsubs.push(watchStrokes(room, list => { strokes = list; paint(); }));
-  heartbeatTimer = setInterval(() => heartbeat(room, uid, name), 20000);
+  heartbeatTimer = setInterval(() => heartbeat(room, uid, name, !!screenStream), 20000);
 }
 
 /* ---------- controls ---------- */
@@ -292,6 +318,7 @@ document.getElementById('call-form').addEventListener('submit', async event => {
     gate.hidden = true;
     layout.hidden = false;
     sizeBoard();
+    renderThumbs();
     setStatus('In call');
   } catch (error) {
     gateError.hidden = false;
@@ -310,21 +337,24 @@ shareButton.addEventListener('click', async () => {
     if (error.name !== 'NotAllowedError') setStatus('Screen sharing is not available here.');
     return;
   }
-  const track = screenStream.getVideoTracks()[0];
-  track.addEventListener('ended', stopScreen);
-  mesh?.setScreen(track);
-  showStream('self', name + ' (your screen)', screenStream);
+  screenStream.getVideoTracks()[0].addEventListener('ended', stopScreen);
+  mesh?.setScreen(screenStream.getVideoTracks()[0]);
+  heartbeat(room, uid, name, true).catch(() => { });
   shareButton.textContent = 'Stop sharing';
   shareButton.classList.add('is-on');
+  renderThumbs();
+  updateStage();
 });
 
 function stopScreen() {
   screenStream?.getTracks().forEach(track => track.stop());
   screenStream = null;
   mesh?.setScreen(null);
-  dropTile('self');
+  if (uid) heartbeat(room, uid, name, false).catch(() => { });
   shareButton.textContent = 'Share my screen';
   shareButton.classList.remove('is-on');
+  renderThumbs();
+  updateStage();
 }
 
 const micButton = document.getElementById('call-mic');

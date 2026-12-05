@@ -1,21 +1,33 @@
 // Peer-to-peer mesh: everyone shares one screen track and one microphone track.
 // Each connection opens its transceivers up front so sharing later never needs
 // a renegotiation round trip.
-// Public STUN only: the old free Open Relay TURN host is gone (it resolves to a
-// reserved address), so no dead TURN credentials are advertised here. Add a
-// your-own TURN entry if students on strict school networks cannot connect.
+// Plain STUN first: it is enough whenever both browsers can reach each other.
+// /api/turn adds a relay when the deployment has TURN credentials configured,
+// which is what gets strict school and campus networks connected.
 export const ICE_SERVERS = [
   { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
   { urls: 'stun:stun.cloudflare.com:3478' }
 ];
 
-export function createMesh({ send, onStream, onState, onClose }) {
+export async function loadIceServers(fetchImpl = globalThis.fetch) {
+  try {
+    const response = await fetchImpl('/api/turn', { headers: { accept: 'application/json' } });
+    if (!response.ok) return { servers: ICE_SERVERS, relay: false };
+    const data = await response.json();
+    if (!Array.isArray(data.iceServers) || !data.iceServers.length) return { servers: ICE_SERVERS, relay: false };
+    return { servers: data.iceServers, relay: data.relay === true };
+  } catch {
+    return { servers: ICE_SERVERS, relay: false };
+  }
+}
+
+export function createMesh({ send, onStream, onState, onClose, iceServers = ICE_SERVERS }) {
   const peers = new Map();
   let mic = null, screen = null;
 
   function ensure(uid) {
     if (peers.has(uid)) return peers.get(uid);
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const pc = new RTCPeerConnection({ iceServers });
     const entry = { pc, stream: new MediaStream(), pending: [], audio: null, video: null };
     entry.audio = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
     entry.video = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;

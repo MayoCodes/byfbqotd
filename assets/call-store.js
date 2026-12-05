@@ -40,7 +40,7 @@ function roomCollection(roomId, name) { return sdk.collection(db, 'friprepCalls'
 
 export async function joinCall(roomId, name) {
   const uid = await connect();
-  await sdk.setDoc(room(roomId, 'members', uid), { name, seenAt: sdk.serverTimestamp() });
+  await sdk.setDoc(room(roomId, 'members', uid), { name, seenAt: sdk.serverTimestamp(), sharing: false });
   return uid;
 }
 
@@ -48,13 +48,13 @@ export function watchMembers(roomId, onChange) {
   return sdk.onSnapshot(roomCollection(roomId, 'members'), snapshot => {
     onChange(snapshot.docs.map(doc => {
       const value = doc.data();
-      return { id: doc.id, name: value.name || 'Guest', seenAtMs: value.seenAt?.toMillis?.() || 0 };
+      return { id: doc.id, name: value.name || 'Guest', sharing: value.sharing === true, seenAtMs: value.seenAt?.toMillis?.() || 0 };
     }));
   }, () => {});
 }
 
-export async function heartbeat(roomId, uid, name) {
-  try { await sdk.setDoc(room(roomId, 'members', uid), { name, seenAt: sdk.serverTimestamp() }); } catch { }
+export async function heartbeat(roomId, uid, name, sharing = false) {
+  try { await sdk.setDoc(room(roomId, 'members', uid), { name, seenAt: sdk.serverTimestamp(), sharing: !!sharing }); } catch { }
 }
 
 export async function leaveCall(roomId, uid) {

@@ -18,12 +18,18 @@
 .call-btn.is-on{background:#946346;border-color:#946346;color:#fff}
 .call-btn.ghost{background:#f7f3ee}
 .call-btn.danger{color:#934e42;border-color:#edcfc5;background:#fff2ed}
-.call-videos{position:relative;flex:1;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-content:start;min-height:260px;padding:12px;border-radius:18px;background:#231b17;overflow:auto}
-.call-hint{margin:auto;color:#cbbfb4;font-size:13px;text-align:center;line-height:1.7;max-width:320px}
-.call-tile{position:relative;background:#120d0b;border-radius:12px;overflow:hidden;aspect-ratio:16/9;min-height:140px}
-.call-tile video{display:block;width:100%;height:100%;object-fit:contain;background:#120d0b}
-.call-tile-label{position:absolute;left:10px;bottom:10px;background:#231b17cc;color:#f7f3ee;font-size:11px;padding:5px 10px;border-radius:20px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.call-people{font-size:11px;color:#84766e;min-height:16px;overflow-wrap:anywhere}
+.call-screen{position:relative;flex:1;display:grid;place-items:center;min-height:300px;border-radius:18px;background:#231b17;overflow:hidden}
+.call-screen video{display:block;width:100%;height:100%;max-height:calc(100svh - 320px);object-fit:contain;background:#231b17}
+.call-screen-empty{margin:0;color:#cbbfb4;font-size:13px;line-height:1.7;text-align:center;padding:20px;max-width:340px}
+.call-screen-label{position:absolute;left:12px;top:12px;background:#231b17cc;color:#f7f3ee;font-size:11px;padding:6px 11px;border-radius:20px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.call-thumb{display:flex;align-items:center;gap:8px;border:1px solid #e4ddd2;background:#fffdf9;border-radius:999px;padding:5px 12px 5px 5px;min-width:0;max-width:230px}
+.call-thumb.is-mine{background:#f1f4e8;border-color:#d7dfc1}
+.call-avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e9eddb;color:#5c6d40;font:600 12px 'DM Sans',sans-serif;flex-shrink:0}
+.call-thumb-name{font-size:11px;color:#49352f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-thumb-badge{font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:#6f7f52;background:#eef2e4;border-radius:20px;padding:3px 7px}
+.call-note{font-size:11px;line-height:1.7;color:#84766e;margin:0;min-height:0}
+.call-note:empty{display:none}
 .call-board-bar{display:flex;flex-direction:column;gap:10px}
 .call-board-title{font:600 15px Manrope,sans-serif;color:#49352f}
 .call-board-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
