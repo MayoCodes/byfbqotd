@@ -483,6 +483,43 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+    // Study calls: anyone with the link joins through an anonymous session.
+    // Signalling and the shared whiteboard live only in these subcollections.
+    match /friprepCalls/{roomId} {
+      function guest() { return request.auth != null; }
+      allow read, write: if false;
+      match /members/{uid} {
+        allow read: if guest();
+        allow create, update: if guest() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name','seenAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.seenAt == request.time;
+        allow delete: if guest() && request.auth.uid == uid;
+      }
+      match /signals/{signalId} {
+        allow read: if guest();
+        allow create: if guest() && roomId.matches('^[a-z0-9]{10,40}$')
+          && request.resource.data.keys().hasOnly(['from','to','kind','payload','createdAt'])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.to is string && request.resource.data.to.size() <= 128
+          && request.resource.data.kind in ['offer','answer','ice']
+          && request.resource.data.payload is string && request.resource.data.payload.size() <= 20000
+          && request.resource.data.createdAt == request.time;
+        allow delete: if guest() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      }
+      match /strokes/{strokeId} {
+        allow read: if guest();
+        allow create: if guest()
+          && request.resource.data.keys().hasOnly(['by','tool','color','width','points','createdAt'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.tool in ['pen','erase']
+          && request.resource.data.color is string && request.resource.data.color.size() <= 20
+          && request.resource.data.width is int && request.resource.data.width >= 1 && request.resource.data.width <= 40
+          && request.resource.data.points is list && request.resource.data.points.size() >= 2 && request.resource.data.points.size() <= 800
+          && request.resource.data.createdAt == request.time;
+        allow delete: if guest();
+      }
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

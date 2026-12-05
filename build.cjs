@@ -46,6 +46,7 @@ const pages={
  'tests.html':fs.readFileSync(path.join(__dirname,'tests.html'),'utf8'),
  'assignment.html':fs.readFileSync(path.join(__dirname,'assignment.html'),'utf8'),
  'daily-challenge.html':dailySource.replace(dailyMatch[0],'<script type="module" src="/assets/'+dailyName+'"></script>'),
+ 'call.html':fs.readFileSync(path.join(__dirname,'call.html'),'utf8'),
  'dashboard.html':fs.readFileSync(path.join(__dirname,'dashboard.html'),'utf8'),
  'index.html':fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
 };
