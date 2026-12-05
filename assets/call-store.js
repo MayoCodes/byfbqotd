@@ -44,13 +44,13 @@ export async function joinCall(roomId, name) {
   return uid;
 }
 
-export function watchMembers(roomId, onChange) {
+export function watchMembers(roomId, onChange, onError) {
   return sdk.onSnapshot(roomCollection(roomId, 'members'), snapshot => {
     onChange(snapshot.docs.map(doc => {
       const value = doc.data();
       return { id: doc.id, name: value.name || 'Guest', sharing: value.sharing === true, seenAtMs: value.seenAt?.toMillis?.() || 0 };
     }));
-  }, () => {});
+  }, error => { onError?.(error); });
 }
 
 export async function heartbeat(roomId, uid, name, sharing = false) {
@@ -61,7 +61,7 @@ export async function leaveCall(roomId, uid) {
   try { await sdk.deleteDoc(room(roomId, 'members', uid)); } catch { }
 }
 
-export function watchSignals(roomId, uid, onSignal) {
+export function watchSignals(roomId, uid, onSignal, onError) {
   return sdk.onSnapshot(roomCollection(roomId, 'signals'), snapshot => {
     snapshot.docChanges().forEach(change => {
       if (change.type !== 'added') return;
@@ -69,9 +69,9 @@ export function watchSignals(roomId, uid, onSignal) {
       if (!value || value.to !== uid) return;
       // Only the recipient clears a signal, and only after reading it.
       sdk.deleteDoc(change.doc.ref).catch(() => { });
-      try { onSignal(value.from, value.kind, value.payload); } catch { }
+            try { onSignal(value.from, value.kind, value.payload); } catch { }
     });
-  }, () => { });
+  }, error => { onError?.(error); });
 }
 
 export async function sendSignal(roomId, from, to, kind, payload) {
@@ -79,10 +79,10 @@ export async function sendSignal(roomId, from, to, kind, payload) {
   await sdk.setDoc(room(roomId, 'signals', randomId()), { from, to, kind, payload, createdAt: sdk.serverTimestamp() });
 }
 
-export function watchStrokes(roomId, onChange) {
+export function watchStrokes(roomId, onChange, onError) {
   return sdk.onSnapshot(roomCollection(roomId, 'strokes'), snapshot => {
     onChange(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), createdAtMs: doc.data().createdAt?.toMillis?.() || 0 })));
-  }, () => { });
+  }, error => { onError?.(error); });
 }
 
 export async function addStroke(roomId, uid, stroke) {

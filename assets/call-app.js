@@ -85,7 +85,8 @@ let strokes = [], current = null, tool = 'pen', color = COLORS[0], width = WIDTH
 let heartbeatTimer = null, unsubs = [];
 let members = [];
 const peers = new Map();
-const retries = new Map();
+const recovery = new Map();
+const absentTimers = new Map();
 
 /* ---------- whiteboard ---------- */
 
@@ -240,11 +241,20 @@ function peerStream(peerId, stream) {
 }
 
 function dropPeer(peerId) {
+  recovery.delete(peerId);
   const entry = peers.get(peerId);
   if (!entry) return;
   entry.audio?.remove();
   peers.delete(peerId);
   updateStage();
+}
+
+function closePeer(peerId) {
+  const timer = absentTimers.get(peerId);
+  if (timer) { clearTimeout(timer); absentTimers.delete(peerId); }
+  if (!mesh) return;
+  if (mesh.has(peerId)) mesh.close(peerId);
+  else dropPeer(peerId);
 }
 
 /* ---------- call ---------- */
@@ -253,41 +263,87 @@ function setStatus(text) { status.textContent = text; }
 
 function startPeer(peerId) {
   if (peerId === uid || !mesh) return;
+  // Both sides open their transceivers up front and the mesh settles who
+  // speaks first, so a peer is never offered the same connection twice.
   mesh.ensure(peerId);
-  if (uid < peerId) mesh.offer(peerId).catch(error => console.warn('Call offer failed', error));
 }
 
 function note(text) { callNote.textContent = text; }
+
+function beat() { if (uid) heartbeat(room, uid, name, !!screenStream).catch(() => { }); }
+
+// A listener that drops (phone sleeping, network blip, tab throttled) used to
+// leave the call blind to everyone else forever. Every subscription is now
+// restarted with a backoff until it sticks again.
+function subscribe(start) {
+  let stopped = false, attempt = 0, off = null;
+  const run = () => {
+    if (stopped) return;
+    off = start(() => {
+      try { off?.(); } catch { }
+      off = null;
+      attempt += 1;
+      setTimeout(run, Math.min(20000, 800 * 2 ** attempt));
+    });
+  };
+  run();
+  return () => { stopped = true; try { off?.(); } catch { } };
+}
 
 async function connect() {
   uid = await joinCall(room, name);
   const ice = await loadIceServers();
   mesh = createMesh({
+    selfId: uid,
     iceServers: ice.servers,
     send: (to, kind, payload) => sendSignal(room, uid, to, kind, payload).catch(() => { }),
     onStream: (peerId, stream) => peerStream(peerId, stream),
     onState: (peerId, state) => {
-      if (state === 'connected') { setStatus('In call'); note(''); return; }
-      if (state === 'failed') {
-        const attempts = (retries.get(peerId) || 0) + 1;
-        retries.set(peerId, attempts);
-        setStatus(attempts > 2 ? 'Could not reach ' + nameOf(peerId) + ' directly' : 'Trying to reach ' + nameOf(peerId) + ' again…');
-        note('If this keeps failing: two tabs on the same computer often cannot reach each other, so try two separate devices. Networks that block direct connections need a relay — the call falls back to one when this site has TURN credentials configured.');
-        if (attempts <= 2) setTimeout(() => { if (uid < peerId) mesh.reoffer(peerId).catch(() => { }); }, attempts * 4000);
+      if (state === 'connected') {
+        recovery.delete(peerId);
+        setStatus('In call');
+        note('');
+        return;
       }
+      if (state === 'connecting') { setStatus(nameOf(peerId) + ' is joining…'); return; }
+      if (state === 'disconnected') { setStatus('Reconnecting to ' + nameOf(peerId) + '…'); return; }
+      if (state !== 'failed') return;
+      const since = recovery.get(peerId) || Date.now();
+      recovery.set(peerId, since);
+      setStatus('Reconnecting to ' + nameOf(peerId) + '…');
+      note(Date.now() - since > 20000
+        ? 'That connection is still being rebuilt. Two tabs on one computer often cannot reach each other, so use two devices; on a locked-down network the call also needs a relay (set TURN_URLS, TURN_USERNAME and TURN_CREDENTIAL in Vercel).'
+        : 'The connection dropped, so it is rebuilding itself with a fresh set of network routes.');
     },
     onClose: peerId => dropPeer(peerId)
   });
-  unsubs.push(watchSignals(room, uid, (from, kind, payload) => { mesh.signal(from, kind, payload).catch(error => console.warn('Call signal failed', error)); }));
-  unsubs.push(watchMembers(room, list => {
+  unsubs.push(subscribe(onError => watchSignals(room, uid, (from, kind, payload) => {
+    mesh.signal(from, kind, payload).catch(error => console.warn('Call signal failed', error));
+  }, onError)));
+  unsubs.push(subscribe(onError => watchMembers(room, list => {
     members = list;
     renderThumbs();
+    const present = new Set(list.map(member => member.id));
     active().filter(member => member.id !== uid).forEach(member => startPeer(member.id));
-    [...peers.keys()].forEach(id => { if (!active().some(member => member.id === id)) dropPeer(id); });
+    present.forEach(id => {
+      const timer = absentTimers.get(id);
+      if (timer) { clearTimeout(timer); absentTimers.delete(id); }
+    });
+    // One missed heartbeat must not tear a working call down, so a peer that
+    // disappears from the room list gets a grace period before its connection
+    // is closed.
+    mesh.ids().forEach(id => {
+      if (id === uid || present.has(id) || absentTimers.has(id)) return;
+      absentTimers.set(id, setTimeout(() => {
+        absentTimers.delete(id);
+        if (members.some(member => member.id === id)) return;
+        closePeer(id);
+      }, 20000));
+    });
     updateStage();
-  }));
-  unsubs.push(watchStrokes(room, list => { strokes = list; paint(); }));
-  heartbeatTimer = setInterval(() => heartbeat(room, uid, name, !!screenStream), 20000);
+  }, onError)));
+  unsubs.push(subscribe(onError => watchStrokes(room, list => { strokes = list; paint(); }, onError)));
+  heartbeatTimer = setInterval(beat, 15000);
 }
 
 /* ---------- controls ---------- */
@@ -332,7 +388,12 @@ const shareButton = document.getElementById('call-share');
 shareButton.addEventListener('click', async () => {
   if (screenStream) { stopScreen(); return; }
   try {
-    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false });
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
+      // A capped, steadily paced screen keeps the call smooth on laptop CPUs
+      // and slow links instead of stalling the whole connection.
+      video: { frameRate: { ideal: 15, max: 20 }, width: { max: 1920 }, height: { max: 1080 } },
+      audio: false
+    });
   } catch (error) {
     if (error.name !== 'NotAllowedError') setStatus('Screen sharing is not available here.');
     return;
@@ -368,7 +429,9 @@ micButton.addEventListener('click', async () => {
     return;
   }
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
   } catch { setStatus('Microphone blocked. Allow it in your browser settings.'); return; }
   mesh?.setMic(micStream.getAudioTracks()[0]);
   micButton.textContent = 'Microphone on';
@@ -386,6 +449,15 @@ document.getElementById('call-leave').addEventListener('click', async () => {
 });
 
 window.addEventListener('pagehide', () => { if (uid) leaveCall(room, uid); });
+
+// Background tabs have their timers throttled and phones lose the radio while
+// asleep, so presence and any stale connection are refreshed on return.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  beat();
+  mesh?.refresh();
+});
+window.addEventListener('online', () => { beat(); mesh?.refresh(); });
 
 sizeBoard();
 if (validRoomId(room)) document.getElementById('call-link').value = shareLink;
