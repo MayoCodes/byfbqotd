@@ -78,6 +78,7 @@ fs.writeFileSync(path.join(output,'practice-tests.json'),JSON.stringify(testCata
 fs.writeFileSync(path.join(output,'practice-test-questions.json'),JSON.stringify(testBank));
 fs.writeFileSync(path.join(output,'question-bank.json'),JSON.stringify(bank));
 fs.writeFileSync(path.join(output,'_headers'),'/question-bank.json\n  Cache-Control: no-cache, must-revalidate\n/question-bank\n  Cache-Control: no-cache, must-revalidate\n/question-bank.html\n  Cache-Control: no-cache, must-revalidate\n/assets/*\n  Cache-Control: no-cache, must-revalidate\n');
+await require('./scripts/build-frontend.cjs')(output);
 console.log(`Built Friprep: ${bank.questions.length} questions; ${bank.skippedRows} incomplete/duplicate CSV rows skipped.`);
 
 }

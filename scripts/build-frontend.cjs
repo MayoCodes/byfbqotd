@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),esbuild=require('esbuild');
+module.exports=async function buildFrontend(output){
+ const root=path.resolve(__dirname,'..');
+ const bundle=await esbuild.build({entryPoints:{frontend:path.join(root,'src/frontend/main.jsx'),onboarding:path.join(root,'src/frontend/onboarding-entry.jsx')},bundle:true,minify:true,splitting:true,format:'esm',entryNames:'[name]-[hash]',chunkNames:'frontend-chunks/[name]-[hash]',outdir:path.join(output,'assets'),metafile:true,external:['/assets/*','https://*'],define:{'process.env.NODE_ENV':'"production"'}});
+ const entry=name=>Object.entries(bundle.metafile.outputs).find(([,v])=>v.entryPoint?.endsWith(name))[0];
+ const html=(title,js,css)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d7dfd5"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${title} · Friprep</title><link rel="icon" href="/assets/fries.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/katex/katex.min.css"><link rel="stylesheet" href="/assets/${path.basename(css)}"></head><body><div id="root"><p style="padding:32px;font:16px Arial,sans-serif" role="status">Opening Friprep…</p></div><noscript>Enable JavaScript to use Friprep. Your saved account and practice results remain available.</noscript><script type="module" src="/assets/${path.basename(js)}"></script></body></html>`;
+ const main=entry('/main.jsx'),intro=entry('/onboarding-entry.jsx'),mainCss=bundle.metafile.outputs[main].cssBundle,introCss=bundle.metafile.outputs[intro].cssBundle;
+ for(const [name,title] of Object.entries({'index':'Study space','dashboard':'Study space','question-bank':'Question bank','tests':'Practice tests','daily-challenge':'Daily challenge','sign-in':'Sign in','signin':'Sign in','login':'Sign in','choose-access':'Choose your access'}))fs.writeFileSync(path.join(output,name+'.html'),html(title,main,mainCss));
+ fs.writeFileSync(path.join(output,'onboarding.html'),html('Your next chapter',intro,introCss));
+};

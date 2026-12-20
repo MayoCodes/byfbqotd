@@ -1,0 +1,240 @@
+{
+  "stage2": {
+    "slots": [
+      {
+        "rect": [
+          1092.93,
+          558.45,
+          945.23,
+          371.64
+        ],
+        "scale": 0.4,
+        "anchor": "center-center",
+        "appearAt": 0.0,
+        "disappearAt": 0.2,
+        "rotate": false
+      }
+    ]
+  },
+  "stage3": {
+    "slots": [
+      {
+        "rect": [
+          0.0,
+          371.64,
+          365.21,
+          186.82
+        ],
+        "scale": 0.25,
+        "anchor": "bottom-left",
+        "appearAt": 0.05,
+        "disappearAt": 0.3,
+        "rotate": false
+      },
+      {
+        "rect": [
+          505.51,
+          604.41,
+          594.62,
+          355.65
+        ],
+        "scale": 0.4,
+        "anchor": "center-center",
+        "appearAt": 0.3,
+        "disappearAt": 0.4,
+        "rotate": false
+      },
+      {
+        "rect": [
+          363.64,
+          371.64,
+          337.74,
+          186.82
+        ],
+        "scale": 0.25,
+        "anchor": "top-left",
+        "appearAt": 0.4,
+        "disappearAt": 0.6,
+        "rotate": false
+      },
+      {
+        "rect": [
+          0.0,
+          1023.0,
+          482.83,
+          168.84
+        ],
+        "scale": 0.25,
+        "anchor": "bottom-right",
+        "appearAt": 0.5,
+        "disappearAt": 0.6,
+        "rotate": false
+      },
+      {
+        "rect": [
+          0.0,
+          744.27,
+          472.68,
+          278.73
+        ],
+        "scale": 0.25,
+        "anchor": "center-center",
+        "appearAt": 0.6,
+        "disappearAt": 0.7,
+        "rotate": false
+      },
+      {
+        "rect": [
+          775.24,
+          0.0,
+          521.92,
+          325.68
+        ],
+        "scale": 0.38,
+        "anchor": "center-center",
+        "appearAt": 0.7,
+        "disappearAt": 0.8,
+        "rotate": false
+      },
+      {
+        "rect": [
+          771.0,
+          1542.0,
+          667.0,
+          221.0
+        ],
+        "scale": 0.38,
+        "anchor": "center-center",
+        "appearAt": 0.8,
+        "disappearAt": 0.87,
+        "rotate": false
+      },
+      {
+        "rect": [
+          700.32,
+          371.64,
+          331.52,
+          232.77
+        ],
+        "scale": 0.25,
+        "anchor": "top-left",
+        "appearAt": 0.87,
+        "disappearAt": 0.99,
+        "rotate": false
+      },
+      {
+        "rect": [
+          1030.99,
+          325.68,
+          334.61,
+          232.77
+        ],
+        "scale": 0.25,
+        "anchor": "bottom-right",
+        "appearAt": 0.93,
+        "disappearAt": 0.99,
+        "rotate": false
+      }
+    ]
+  },
+  "stage4": {
+    "slots": [
+      {
+        "rect": [
+          483.53,
+          960.06,
+          622.09,
+          175.83
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.0,
+        "disappearAt": 0.09999999999999999
+      },
+      {
+        "rect": [
+          1083.94,
+          1769.27,
+          963.5,
+          278.73
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.09999999999999999,
+        "disappearAt": 0.3
+      },
+      {
+        "rect": [
+          0,
+          1192.84,
+          579.84,
+          361.65
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.3,
+        "disappearAt": 0.39999999999999997
+      },
+      {
+        "rect": [
+          1313.72,
+          1281.75,
+          734.56,
+          336.67
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.39999999999999997,
+        "disappearAt": 0.5
+      },
+      {
+        "rect": [
+          581.43,
+          1135.89,
+          732.38,
+          335.67
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.5,
+        "disappearAt": 0.6
+      },
+      {
+        "rect": [
+          1240.79,
+          930.09,
+          803.79,
+          351.66
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.6,
+        "disappearAt": 0.7000000000000001
+      },
+      {
+        "rect": [
+          0,
+          1848.2,
+          750.18,
+          199.8
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.7000000000000001,
+        "disappearAt": 0.7999999999999999
+      },
+      {
+        "rect": [
+          0,
+          1555.48,
+          769.93,
+          292.71
+        ],
+        "scale": 0.35,
+        "anchor": "center-center",
+        "appearAt": 0.7999999999999999,
+        "disappearAt": 0.9
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "common": [
+    {
+      "shader": "vertexShader",
+      "search": "#include <common>",
+      "replace": "#include <common>\nvarying float vTunnelZ;",
+      "sourceOffset": 956452
+    },
+    {
+      "shader": "vertexShader",
+      "search": "#include <begin_vertex>",
+      "replace": "#include <begin_vertex>\nvTunnelZ = (modelMatrix * vec4(transformed, 1.0)).z;",
+      "sourceOffset": 956555
+    },
+    {
+      "shader": "fragmentShader",
+      "search": "#include <common>",
+      "replace": "#include <common>\nvarying float vTunnelZ;\nuniform float uPulseTime;\nuniform float uPulseFreq;\nuniform float uPulseWidth;\nuniform float uPulseGain;\nuniform float uPlaneGlowZ;\nuniform float uPlaneGlowStrength;\nuniform float uPlaneGlowWidth;\nuniform vec3 uPlaneGlowColor;\nuniform float uBandFreq;\nuniform float uBandWidth;\nuniform float uBandStrength;\nuniform float uBandPhase;\nuniform float uBandTransparent;\nuniform float uBandOrigin;",
+      "sourceOffset": 956699
+    },
+    {
+      "shader": "fragmentShader",
+      "search": "#include <emissivemap_fragment>",
+      "replace": "#include <emissivemap_fragment>\n    {\n      // Band centre at fract()==0, travelling toward -Z (out of the tunnel,\n      // toward the viewer) as time grows; min(q, 1-q) is the wrap-seamless\n      // distance to the centre.\n      float q = fract(vTunnelZ * uPulseFreq + uPulseTime);\n      float bd = min(q, 1.0 - q);\n      float band = 1.0 - smoothstep(0.0, uPulseWidth, bd);\n      totalEmissiveRadiance *= 1.0 + uPulseGain * band;\n    }\n    {\n      // Glow ring at the exit plane's world Z \u2014 ADDS uPlaneGlowColor emissive\n      // in a band around uPlaneGlowZ, brightening as the plane fades in.\n      float gd = abs(vTunnelZ - uPlaneGlowZ);\n      float gband = 1.0 - smoothstep(0.0, uPlaneGlowWidth, gd);\n      totalEmissiveRadiance += uPlaneGlowColor * (uPlaneGlowStrength * gband);\n    }",
+      "sourceOffset": 957198
+    },
+    {
+      "shader": "fragmentShader",
+      "search": "#include <dithering_fragment>",
+      "replace": "#include <dithering_fragment>\n    {\n      // Group-local Z: the tunnel group rides the camera during the cruise,\n      // so raw world Z would make the bands slide with scroll.\n      float bq = fract((vTunnelZ - uBandOrigin) * uBandFreq + uBandPhase);\n      float bdist = min(bq, 1.0 - bq);\n      float bmask = (1.0 - step(uBandWidth, bdist)) * uBandStrength;\n      // Transparent mode at FULL strength must DISCARD (an alpha-0 fragment\n      // still writes depth and would occlude the far wall); while fading it\n      // alpha-blends instead \u2014 imperceptible against the gate whiteout.\n      if (uBandTransparent > 0.5 && bmask > 0.995) discard;\n      gl_FragColor.rgb *= 1.0 - bmask * (1.0 - uBandTransparent);\n      gl_FragColor.a   *= 1.0 - bmask * uBandTransparent;\n    }",
+      "sourceOffset": 958069
+    }
+  ],
+  "entrance": [
+    {
+      "shader": "vertexShader",
+      "search": "#include <common>",
+      "replace": "#include <common>\nvarying float vModelZ;",
+      "sourceOffset": 960727
+    },
+    {
+      "shader": "vertexShader",
+      "search": "#include <begin_vertex>",
+      "replace": "#include <begin_vertex>\nvModelZ = position.y;",
+      "sourceOffset": 960829
+    },
+    {
+      "shader": "fragmentShader",
+      "search": "#include <common>",
+      "replace": "#include <common>\nvarying float vModelZ;\nuniform float uFadeZMin;\nuniform float uFadeZEnd;",
+      "sourceOffset": 960942
+    },
+    {
+      "shader": "fragmentShader",
+      "search": "#include <dithering_fragment>",
+      "replace": "#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(uFadeZMin, uFadeZEnd, vModelZ);",
+      "sourceOffset": 961098
+    }
+  ]
+}

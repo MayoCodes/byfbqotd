@@ -1,0 +1,375 @@
+{
+  "coins": {
+    "sourceId": "zero-stage1-coins",
+    "evidence": {
+      "artifact": "bundles/main-BYq3OzcY.js",
+      "characterOffset": 871315,
+      "excerpt": "Yv=8,Xv=.12,Zv=.03,Qv=.005,$v=24,ey=10*Math.PI/60,ty=2,ny=3,ry=.3,iy=.1,ay=.15,oy=.4,sy=.45,cy=.45,ly=.1,uy=(ay-iy)/Yv,dy=(sy-oy)/Yv,fy=16777215,py=[15331053,15330798,15724267,15723242,15265006,15591913,15657965,15396588],my=2048,hy=[[0,1877,171,171],[171,1877,171,171],[986,1877,171,171],[1157,1877,171,171],[1327,1877,171,171],[1498,1877,171,171],[1669,1877,171,171],[1840,1877,171,171]];function gy(e){let t=[];if(!e)return t;for(let[n,r,i,a]of hy){let o=e.clone();o.repeat.set(i/my,a/my),o.offset.set(n/my,1-(r+a)/my),t.push(o)}return t}var _y=-.5,vy=.1,yy=-.02,by=-.25,xy=.1,Sy=0,Cy=128,wy=new Float32Array(129);{let e=.9;wy[0]=0,wy[Cy]=1;for(let t=1;t<Cy;t++){let n=t/Cy;wy[t]=2**(-8*n)*Math.sin((n-e/4)*(2*Math.PI)/e)+1}}function Ty(e){if(e<=0)return 0;if(e>=1)return 1;let t=e*Cy,n=t|0,r=t-n;return wy[n]+(wy[n+1]-wy[n])*r}var Ey=class{constructor(e){this.group=new Go,this.group.visible=!1,this._ringAngle=0,this._coinMeshes=[],this._sharedGeometry=null,this._faceMaterials=[],this._disposed=!1,this._logoTextures=e||[],this._buildRing()}_buildRing(){this._sharedGeometry=new pc(Zv,Zv,Qv,$v,1,!1);for(let e=0;e<Yv;e++){let t=e/Yv*Math.PI*2,n=this._logoTextures[e]||null,r=new Gn({color:py[e]||16777215,toneMapped:!1}),i=new Gn({map:n,color:fy,transparent:!0,toneMapped:!1});this._faceMaterials.push(r,i);let a=[r,i,i],o=new Cr(this._sharedGeometry,a);o.position.set(0,0,0),o.scale.setScalar(ly),o.rotation.z=Math.PI/2,o.userData.selfSpinAngle=Math.random()*Math.PI*2,o.userData.cosAngle=Math.cos(t),o.userData.sinAngle=Math.sin(t),o.userData.radiusFraction=0,o.userData.targetFraction=0,o.userData.startFraction=0,o.userData.animTime=0,o.userData.isAnimating=!1,this.group.add(o),this._coinMeshes.push(o)}}update(e,t){if(!this.group.visible)return;let n=ey*Math.max(ry,1+Math.abs(t)*ny);this._ringAngle+=n*e,this.group.rotation.x=this._ringAngle,this.group.rotation.z=Math.PI/2;for(let t=0;t<this._coinMeshes.length;t++){let n=this._coinMeshes[t],r=n.userData;if(r.isAnimating){r.animTime+=e;let t=Math.min(r.animTime/cy,1),i=Ty(t);r.radiusFraction=r.startFraction+(r.targetFraction-r.startFraction)*i,t>=1&&(r.radiusFraction=r.targetFraction,r.isAnimating=!1);let a=r.radiusFraction*Xv;n.position.set(r.cosAngle*a,0,r.sinAngle*a),n.scale.setScalar(ly+(1-ly)*r.radiusFraction)}r.radiusFraction>.001&&(r.selfSpinAngle+=ty*e,n.rotation.y=r.selfSpinAngle)}}handleScroll(e,t){if(t){let n=Math.min(1,Math.max(0,(e-iy)/(sy-iy)));this.group.position.set(t.x+_y+(by-_y)*n,t.y+vy+(xy-vy)*n,t.z+yy+(Sy-yy)*n)}let n=!1;for(let t=0;t<this._coinMeshes.length;t++){let r=this._coinMeshes[t].userData,i=iy+t*uy,a=oy+t*dy,o=+(e>=i&&e<a);o!==r.targetFraction&&(r.startFraction=r.radiusFraction,r.targetFraction=o,r.animTime=0,r.isAnimating=!0),(r.radiusFraction>.001||r.isAnimating)&&(n=!0)}this.group.visible=n}dispose(){if(!this._disposed){this._disposed=!0,this._sharedGeometry&&this._sharedGeometry.dispose();for(let e of this._faceMaterials)e.dispose();this._coinMeshes=[],this._faceMaterials=[],this.group.clear()}}},Dy=450,Oy=1.7,ky=-.5,Ay=.7,jy=1.1,My=.0084,Ny=.06,Py=.07,Fy=.18,Iy=.08,Ly=.3,Ry=1.2,zy=6,By=3,Vy=.12,Hy=.15,Uy=.08,Wy=.02,Gy=8,Ky=6,qy=7,Jy=1.3,Yy=2048,Xy=[[0,1249,256,234],[256,1249,256,311],[0,1483,256,311],[256,1560,256,311],[986,1243,256,311],[1242,1243,256,311],[1498,1243,256,311],[1754,1243,256,311],[986,1560,256,311],[1242,1560,256,311],[1498,1560,256,311],[1754,1560,256,311]].map(([e,t,n,r])=>[e/Yy,1-(t+r)/Yy,n/Yy,r/Yy]),Zy=6,Qy=3,$y"
+    },
+    "asset": "/assets/atlases/shards-petals-coins.ktx2",
+    "atlasDimensions": [
+      2048,
+      2048
+    ],
+    "faceRects": [
+      [
+        0,
+        1877,
+        171,
+        171
+      ],
+      [
+        171,
+        1877,
+        171,
+        171
+      ],
+      [
+        986,
+        1877,
+        171,
+        171
+      ],
+      [
+        1157,
+        1877,
+        171,
+        171
+      ],
+      [
+        1327,
+        1877,
+        171,
+        171
+      ],
+      [
+        1498,
+        1877,
+        171,
+        171
+      ],
+      [
+        1669,
+        1877,
+        171,
+        171
+      ],
+      [
+        1840,
+        1877,
+        171,
+        171
+      ]
+    ],
+    "faceUVFormula": "repeat=[w/2048,h/2048],offset=[x/2048,1-(y+h)/2048]",
+    "count": 8,
+    "geometry": {
+      "type": "CylinderGeometry",
+      "radiusTop": 0.03,
+      "radiusBottom": 0.03,
+      "height": 0.005,
+      "radialSegments": 24,
+      "heightSegments": 1,
+      "openEnded": false
+    },
+    "materials": {
+      "sidewall": "MeshBasicMaterial;color per coin;toneMapped=false",
+      "faces": "MeshBasicMaterial;map=logoTexture;color=white;transparent=true;toneMapped=false",
+      "arrayOrder": "[sidewallMaterial,faceMaterial,faceMaterial]",
+      "sidewallColorsHex": [
+        "#e9eeed",
+        "#e9edee",
+        "#efeeeb",
+        "#efeaea",
+        "#e8ecee",
+        "#ede9e9",
+        "#eeebed",
+        "#eaeeec"
+      ]
+    },
+    "construction": {
+      "initialGroupVisible": false,
+      "initialCoinScale": 0.1,
+      "initialCoinRotationZ": 1.5707963267948966,
+      "initialSelfSpinAngle": "random0\u21922\u03c0",
+      "angleDistribution": "coinIndex/8*2\u03c0; position x=cos(angle)*radiusFraction*.12, y=0,z=sin(angle)*radiusFraction*.12"
+    },
+    "entryExit": {
+      "showStart": 0.1,
+      "showStaggerPerCoin": 0.006249999999999999,
+      "hideStart": 0.4,
+      "hideStaggerPerCoin": 0.006249999999999999,
+      "conditions": "for i: targetFraction=+(progress>=.1+i*.00625 && progress<.4+i*.00625)",
+      "durationSeconds": 0.45,
+      "radiusAndScaleTween": "radiusFraction=lerp(start,target,Ty(normalizedElapsed)); scale=.1+.9*radiusFraction",
+      "ease": "128-segment sampled elastic curve; t=0\u21920,t=1\u21921; otherwise 2^(-8*t)*sin((t-.9/4)*(2\u03c0)/.9)+1; linear interpolate table",
+      "groupVisible": "any radiusFraction>.001 or still animating"
+    },
+    "groupPosition": {
+      "reference": "first fancy hand mesh ethHandRef.getWorldPosition each frame; not camera",
+      "blend": "n=clamp((stageProgress-.1)/(.45-.1),0,1)",
+      "offsetStart": [
+        -0.5,
+        0.1,
+        -0.02
+      ],
+      "offsetEnd": [
+        -0.25,
+        0.1,
+        0
+      ],
+      "formula": "handWorldPos+lerp(offsetStart,offsetEnd,n)"
+    },
+    "motion": {
+      "ringAngularSpeedBase": 0.5235987755982988,
+      "ringAngularSpeedFormula": "baseSpeed*max(.3,1+abs(smoothedScrollVelocity)*3)",
+      "ringAngleAccumulation": "ringAngle+=speed*dt",
+      "groupRotation": "x=ringAngle,z=\u03c0/2; y remains0",
+      "coinSelfSpin": "rotation.y+=2*dt while radiusFraction>.001",
+      "scrollVelocity": "abs((progress-prevProgress)/dt),smoothed lerp .1 per frame"
+    }
+  },
+  "garden": {
+    "sourceId": "zero-stage1-garden",
+    "evidence": {
+      "artifact": "bundles/main-BYq3OzcY.js",
+      "characterOffset": 912695,
+      "excerpt": "cx=`/assets/atlases/garden-godrays.ktx2`,lx=4096,ux=2661,dx={scale:1/1751},fx=[{rect:[2382,19,1714,1714],pos:[.5,.555],scale:2.01,depth:1},{rect:[0,2,1751,815],pos:[.5,0],scale:1.94,depth:0},{rect:[0,819,1751,531],pos:[.5,.23],scale:1.82,depth:.2},{rect:[0,1354,1751,547],pos:[.5,.28],scale:1.75,depth:.4},{rect:[2048,0,325,629],pos:[.685,.54],scale:1.03,depth:.28},{rect:[1760,0,269,538],pos:[.305,.54],scale:1.1,depth:.34}];function px(e){if(!e?.uniforms?.uLayerRect)return;let t=[...fx].sort((e,t)=>t.depth-e.depth),n=[],r=[],i=[],a=new Float32Array(t.length);for(let e=0;e<t.length;e++){let o=t[e],[s,c,l,u]=o.rect;n.push(new vt(s/lx,1-(c+u)/ux,l/lx,u/ux)),r.push(new G(l*dx.scale*o.scale/2,u*dx.scale*o.scale/2)),i.push(new G(o.pos[0],o.pos[1])),a[e]=o.depth}e.uniforms.uLayerRect.value=n,e.uniforms.uLayerHalfSize.value=r,e.uniforms.uLayerCenter.value=i,e.uniforms.uLayerDepth.value=a}var mx=[[0,1918,1320,743],[1320,1918,1320,743],[2642,1918,1320,743]];function hx(e,t){!e.godRaysState||!e.fgPass||(e.godRaysState.atlas=t,e.godRaysState.rects=mx.map(([e,t,n,r])=>new vt(e/lx,1-(t+r)/ux,n/lx,r/ux)),e.godRaysState.aspects=mx.map(([,,e,t])=>e/t),e.fgPass.uniforms.uGodRaysTex1.value=t,e.fgPass.uniforms.uGodRaysTex2.value=t,e.fgPass.uniforms.uEnableGodRays.value=1)}var gx=.07;function _x(e){let t=e.bgPass;t?.uniforms?.uParallaxOn&&(e._stage1Parallax={tx:0,ty:0,x:0,y:0},px(t),e._stage1ParallaxTexture?(t.uniforms.uAtlas.value=e._stage1ParallaxTexture,hx(e,e._stage1ParallaxTexture)):e.assetLoader.ktx2Loader.load(cx,n=>{if(!e._stage1Parallax){n.dispose();return}n.colorSpace=W,e._stage1ParallaxTexture=n,t.uniforms.uAtlas.value=n,hx(e,n)}),t.uniforms.uParallaxAmp.value=gx,t.uniforms.uParallaxSlot.value=1,t.uniforms.uParallax.value.set(0,0),t.uniforms.uParallaxOn.value=0,e._stage1ParallaxMove=t=>{let n=e._stage1Parallax;n&&(e._waitlistOpen||(n.tx=-(t.clientX/window.innerWidth*2-1),n.ty=t.clientY/window.innerHeight*2-1))},window.addEventListener(`pointermove`,e._stage1ParallaxMove,{passive:!0}))}function vx(e){e._stage1ParallaxMove&&=(window.removeEventListener(`pointermove`,e._stage1ParallaxMove),null);let t=e.bgPass;t?.uniforms?.uParallaxOn&&(t.uniforms.uParallaxOn.value=0,t.uniforms.uParallaxSlot.value=0,t.uniforms.uAtlas.value=null),e._stage1ParallaxTexture&&=(e._stage1ParallaxTexture.dispose(),null),delete e._stage1Parallax}var yx={id:`stage1`,scrollVh:175,autoScroll:!1,async enter(e){if(e.onStage1Entered&&e.onStage1Entered(),e.scrollManager&&(e.scrollManager.setHeld(!0),e."
+    },
+    "asset": "/assets/atlases/garden-godrays.ktx2",
+    "atlasDimensions": [
+      4096,
+      2661
+    ],
+    "colorSpace": "SRGBColorSpace",
+    "layersAsAuthored": [
+      {
+        "rect": [
+          2382,
+          19,
+          1714,
+          1714
+        ],
+        "pos": [
+          0.5,
+          0.555
+        ],
+        "scale": 2.01,
+        "depth": 1,
+        "uv": {
+          "offset": [
+            0.58154296875,
+            0.3487410747839158
+          ],
+          "scale": [
+            0.41845703125,
+            0.644118752348741
+          ]
+        },
+        "halfSize": [
+          0.9837635636778982,
+          0.9837635636778982
+        ]
+      },
+      {
+        "rect": [
+          0,
+          2,
+          1751,
+          815
+        ],
+        "pos": [
+          0.5,
+          0
+        ],
+        "scale": 1.94,
+        "depth": 0,
+        "uv": {
+          "offset": [
+            0.0,
+            0.6929725667042466
+          ],
+          "scale": [
+            0.427490234375,
+            0.30627583615182263
+          ]
+        },
+        "halfSize": [
+          0.97,
+          0.4514848657909766
+        ]
+      },
+      {
+        "rect": [
+          0,
+          819,
+          1751,
+          531
+        ],
+        "pos": [
+          0.5,
+          0.23
+        ],
+        "scale": 1.82,
+        "depth": 0.2,
+        "uv": {
+          "offset": [
+            0.0,
+            0.49267192784667413
+          ],
+          "scale": [
+            0.427490234375,
+            0.1995490417136415
+          ]
+        },
+        "halfSize": [
+          0.91,
+          0.2759623072529983
+        ]
+      },
+      {
+        "rect": [
+          0,
+          1354,
+          1751,
+          547
+        ],
+        "pos": [
+          0.5,
+          0.28
+        ],
+        "scale": 1.75,
+        "depth": 0.4,
+        "uv": {
+          "offset": [
+            0.0,
+            0.2856069146937241
+          ],
+          "scale": [
+            0.427490234375,
+            0.2055618188650883
+          ]
+        },
+        "halfSize": [
+          0.875,
+          0.27334380354083376
+        ]
+      },
+      {
+        "rect": [
+          2048,
+          0,
+          325,
+          629
+        ],
+        "pos": [
+          0.685,
+          0.54
+        ],
+        "scale": 1.03,
+        "depth": 0.28,
+        "uv": {
+          "offset": [
+            0.5,
+            0.7636226982337467
+          ],
+          "scale": [
+            0.079345703125,
+            0.2363773017662533
+          ]
+        },
+        "halfSize": [
+          0.09558823529411764,
+          0.185
+        ]
+      },
+      {
+        "rect": [
+          1760,
+          0,
+          269,
+          538
+        ],
+        "pos": [
+          0.305,
+          0.54
+        ],
+        "scale": 1.1,
+        "depth": 0.34,
+        "uv": {
+          "offset": [
+            0.4296875,
+            0.7978203682826005
+          ],
+          "scale": [
+            0.065673828125,
+            0.20217963171739947
+          ]
+        },
+        "halfSize": [
+          0.08449457452884067,
+          0.16898914905768134
+        ]
+      }
+    ],
+    "renderOrder": "sort depth descending; original indices[0,3,5,4,2,1]",
+    "uvFormula": "offset=[x/4096,1-(y+h)/2661],scale=[w/4096,h/2661]",
+    "halfSizeFormula": "[w/1751*authoredScale/2,h/1751*authoredScale/2]",
+    "shaderPlacement": "hs=[halfSize.x/viewportAspect,halfSize.y]; shift=parallax*(.07*depth); p=(vUv-center-shift)/(2*hs)+.5; p outside0\u21921 is transparent except first sky layer clamps edges; sample atlasRect and alpha-over previous layers",
+    "parallax": {
+      "amplitude": 0.07,
+      "input": "targetX=-(clientX/width*2-1),targetY=(clientY/height*2-1)",
+      "smoothing": "1-exp(-6*dt)",
+      "slot": 1,
+      "enabledAtStage1Progress": 0.5,
+      "bgBlendFromWhiteToGarden": [
+        0.5,
+        0.7
+      ]
+    },
+    "colorTuning": {
+      "brightness": 1,
+      "whitewash": 0.05,
+      "bloom": 0.15,
+      "formula": "col=acc*brightness;col=mix(col,white,.05);luma=dot(col,[.299,.587,.114]);glow=smoothstep(.42,1,luma);col+=glow\u00b2*.15"
+    }
+  },
+  "godRays": {
+    "sourceId": "zero-stage1-godrays",
+    "evidence": {
+      "artifact": "bundles/main-BYq3OzcY.js",
+      "characterOffset": 913586,
+      "excerpt": "var mx=[[0,1918,1320,743],[1320,1918,1320,743],[2642,1918,1320,743]];function hx(e,t){!e.godRaysState||!e.fgPass||(e.godRaysState.atlas=t,e.godRaysState.rects=mx.map(([e,t,n,r])=>new vt(e/lx,1-(t+r)/ux,n/lx,r/ux)),e.godRaysState.aspects=mx.map(([,,e,t])=>e/t),e.fgPass.uniforms.uGodRaysTex1.value=t,e.fgPass.uniforms.uGodRaysTex2.value=t,e.fgPass.uniforms.uEnableGodRays.value=1)}var gx=.07;function _x(e){let t=e.bgPass;t?.uniforms?.uParallaxOn&&(e._stage1Parallax={tx:0,ty:0,x:0,y:0},px(t),e._stage1ParallaxTexture?(t.uniforms.uAtlas.value=e._stage1ParallaxTexture,hx(e,e._stage1ParallaxTexture)):e.assetLoader.ktx2Loader.load(cx,n=>{if(!e._stage1Parallax){n.dispose();return}n.colorSpace=W,e._stage1ParallaxTexture=n,t.uniforms.uAtlas.value=n,hx(e,n)}),t.uniforms.uParallaxAmp.value=gx,t.uniforms.uParallaxSlot.value=1,t.uniforms.uParallax.value.s"
+    },
+    "asset": "/assets/atlases/garden-godrays.ktx2",
+    "rects": [
+      [
+        0,
+        1918,
+        1320,
+        743
+      ],
+      [
+        1320,
+        1918,
+        1320,
+        743
+      ],
+      [
+        2642,
+        1918,
+        1320,
+        743
+      ]
+    ],
+    "uvFormula": "same atlas width4096,height2661",
+    "aspect": 1.7765814266487214,
+    "opacity": "clampMap(stage1Progress,.3,1)*12",
+    "timing": {
+      "speed": 0.15,
+      "formula": "x=(elapsedSeconds*.15 %1)*3; current=floor(x)%3,next=(current+1)%3,blend=smoothstep(0,1,fract(x))",
+      "cycleSeconds": 6.666666666666667
+    },
+    "cover": "each ray sprite covers viewport via coverScale: atlasAspect>viewportAspect ?[viewportAspect/atlasAspect,1]:[1,atlasAspect/viewportAspect]"
+  }
+}
