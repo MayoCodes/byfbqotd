@@ -75,8 +75,13 @@ for(const capture of [...captures,...testCaptures]){
 const identities={};for(const capture of [...captures,...testCaptures]){try{const source=new URL(capture.source);const id=source.searchParams.get('questionId');if(source.origin==='https://cooksat.com'&&/^[A-Za-z0-9_-]{1,100}$/.test(id||''))identities[String(capture.id).toLowerCase()]=id.toLowerCase();}catch{}}
 fs.writeFileSync(path.join(output,'question-identities.json'),JSON.stringify(identities));
 fs.writeFileSync(path.join(output,'practice-tests.json'),JSON.stringify(testCatalog));
-fs.writeFileSync(path.join(output,'practice-test-questions.json'),JSON.stringify(testBank));
-fs.writeFileSync(path.join(output,'question-bank.json'),JSON.stringify(bank));
+const {betaQuestions}=await import('./assets/membership-model.js');
+const fixedBetaIds=JSON.parse(fs.readFileSync(path.join(__dirname,'data/beta-question-ids.json'),'utf8'));
+bank.betaQuestionIds=betaQuestions(bank.questions,fixedBetaIds).map(q=>q.id);
+const privateOutput=path.join(__dirname,'private-data');fs.mkdirSync(privateOutput,{recursive:true});
+fs.writeFileSync(path.join(privateOutput,'practice-test-questions.json'),JSON.stringify(testBank));
+fs.writeFileSync(path.join(privateOutput,'question-bank.json'),JSON.stringify(bank));
+for(const name of ['practice-test-questions.json','question-bank.json'])if(fs.existsSync(path.join(output,name)))fs.unlinkSync(path.join(output,name));
 fs.writeFileSync(path.join(output,'_headers'),'/question-bank.json\n  Cache-Control: no-cache, must-revalidate\n/question-bank\n  Cache-Control: no-cache, must-revalidate\n/question-bank.html\n  Cache-Control: no-cache, must-revalidate\n/assets/*\n  Cache-Control: no-cache, must-revalidate\n');
 await require('./scripts/build-frontend.cjs')(output);
 console.log(`Built Friprep: ${bank.questions.length} questions; ${bank.skippedRows} incomplete/duplicate CSV rows skipped.`);

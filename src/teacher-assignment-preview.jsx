@@ -1,9 +1,10 @@
+import {contentFetch} from '../assets/content-fetch.js';
 import React,{useState,useRef,useEffect} from 'react';
 import {Button,Card} from '@heroui/react';
 import {TeacherQuestionPreview} from './teacher-question-preview.jsx';
 let bankPromise;
 function loadQuestions(){
- if(!bankPromise)bankPromise=fetch('/question-bank.json',{cache:'no-store'}).then(async response=>{if(!response.ok)throw Error('Could not load the questions. Please try again.');const bank=await response.json();return new Map(bank.questions.map(q=>[q.id,q]));}).catch(error=>{bankPromise=null;throw error;});
+ if(!bankPromise)bankPromise=contentFetch('/question-bank.json',{cache:'no-store'}).then(async response=>{if(!response.ok)throw Error('Could not load the questions. Please try again.');const bank=await response.json();return new Map(bank.questions.map(q=>[q.id,q]));}).catch(error=>{bankPromise=null;throw error;});
  return bankPromise;
 }
 export const teacherPracticeLink=(classroomId,assignmentId)=>'/assignment?'+new URLSearchParams({classroom:classroomId,assignment:assignmentId});

@@ -57,3 +57,5 @@ export async function finishGuestModule(id,index,checkpoint,reason){
  });
  return openGuestTest(id);
 }
+
+export async function guestQuestionBank(id){await connect();const response=await fetch('/practice-test-questions.json?'+new URLSearchParams({guest:id}),{cache:'no-store',headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken()}});const value=await response.json();if(!response.ok)throw Error(value.error||'Your guest questions could not be loaded.');return value;}

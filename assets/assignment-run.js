@@ -1,5 +1,6 @@
+import {contentFetch,requireRunMembership} from './content-fetch.js';
 import {showMobileNotice} from './platform-gate.js';
-import {openGuestTest,beginGuestModule,saveGuestModule,finishGuestModule} from './guest-test-store.js';
+import {openGuestTest,beginGuestModule,saveGuestModule,finishGuestModule,guestQuestionBank} from './guest-test-store.js';
 import {mountReadingTools,clearReadingTools} from './reading-highlights.js';
 import {practiceResultSummary,renderPracticeScore} from './practice-score.js';
 import {makePracticeReport} from './classroom-analytics.js';
@@ -85,14 +86,15 @@ document.addEventListener('visibilitychange',()=>{if(!run||submitted||pendingSub
 window.addEventListener('pagehide',()=>{if(run&&!submitted){setRunVisibility(run,false,serverNow());cache();void queueSave();}releaseLock?.();});
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
 window.addEventListener('online',()=>{if(document.getElementById('retry-submit'))document.getElementById('retry-submit').click();else void queueSave();});
-async function boot(){try{if(guestId){await bootGuest();return;}if(params.has('test')){await bootPractice();return;}if(!classId||!assignmentId)throw Error('Open the assignment from your classroom dashboard.');context=await assignmentContext(classId,assignmentId);const response=await fetch('/question-bank.json',{cache:'no-store'}),bank=await response.json();questionMap=new Map(bank.questions.map(q=>[q.id,q]));questions=context.assignment.questionIds.map(id=>questionMap.get(id));if(!questions.length||questions.some(q=>!q))throw Error('Some assigned questions are temporarily unavailable. Ask your teacher to check this assignment.');cacheKey='friprep-run:'+context.user.uid+':'+classId+':'+assignmentId;
+async function boot(){try{if(guestId){await bootGuest();return;}if(params.has('test')){await bootPractice();return;}if(!classId||!assignmentId)throw Error('Open the assignment from your classroom dashboard.');context=await assignmentContext(classId,assignmentId);const response=await contentFetch('/question-bank.json?'+new URLSearchParams({classroom:classId,assignment:assignmentId}),{cache:'no-store'}),bank=await response.json();questionMap=new Map(bank.questions.map(q=>[q.id,q]));questions=context.assignment.questionIds.map(id=>questionMap.get(id));if(!questions.length||questions.some(q=>!q))throw Error('Some assigned questions are temporarily unavailable. Ask your teacher to check this assignment.');cacheKey='friprep-run:'+context.user.uid+':'+classId+':'+assignmentId;
  subscribeAccount(account=>{if(!account.loading&&account.user?.uid!==context.user.uid){invalidated=true;if(run)cache();run=null;clearInterval(ticker);clearInterval(checkpointTimer);clearTimeout(saveTimer);releaseLock?.();showError(Error('Sign back into the account that opened this assignment.'));}});
  if(context.existingSession?.status==='submitted'){questions=context.existingSession.questionIds.map(id=>questionMap.get(id));if(questions.some(q=>!q))throw Error('Some submitted questions are unavailable.');run=restoreRun(context.existingSession,null,Date.now());submitted=true;showSubmitted();return;}
  if(!context.teacher&&navigator.locks){void navigator.locks.request(cacheKey,{ifAvailable:true},async lock=>{if(invalidated)return;if(!lock){showError(Error('This assignment is already open in another tab. Return to that tab to continue.'));return;}intro();await new Promise(resolve=>releaseLock=resolve);});}else if(!invalidated)intro();}catch(error){showError(error);}}
 
 async function bootPractice(){
+ await requireRunMembership();
  const testId=params.get('test'),selection=params.get('module')||'all';
- const [catalog,bank]=await Promise.all(['/practice-tests.json','/practice-test-questions.json'].map(async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('The practice test could not be loaded.');return r.json();}));
+ const [catalog,bank]=await Promise.all(['/practice-tests.json','/practice-test-questions.json'].map(async path=>{const r=await contentFetch(path+(path.includes('practice-test-questions')?'?'+new URLSearchParams({test:testId}):''),{cache:'no-store'});if(!r.ok){const error=await r.json();throw Error(error.error||'The practice test could not be loaded.');}return r.json();}));
  const test=catalog.find(t=>t.id===testId),modules=selectPracticeModules(test,selection);
  practice={test,modules};questionMap=new Map(bank.questions.map(q=>[q.id,q]));
  if(modules.some(m=>m.questionIds.some(id=>!questionMap.has(id))))throw Error('A published module is missing questions.');
@@ -133,8 +135,7 @@ function showPracticeResults(){
 }
 async function bootGuest(){
  const data=await openGuestTest(guestId);guest=data;
- const response=await fetch('/practice-test-questions.json',{cache:'no-store'});if(!response.ok)throw Error('The test questions could not be loaded.');
- const bank=await response.json();questionMap=new Map(bank.questions.map(q=>[q.id,q]));
+ const bank=await guestQuestionBank(guestId);questionMap=new Map(bank.questions.map(q=>[q.id,q]));
  practice={test:{id:data.invite.testId,title:data.invite.title},modules:data.invite.modules};practiceProgress=data.progress;
  if(practice.modules.some(m=>m.questionIds.some(id=>!questionMap.has(id))))throw Error('Some questions in this test are unavailable. Ask your teacher to check the link.');
  cacheKey='friprep-guest-test:'+guestId;
@@ -152,7 +153,7 @@ async function finishGuest(reason){
   const data=await finishGuestModule(guestId,practiceProgress.completed.length,checkpoint,reason);
   guest=data;practiceProgress=data.progress;context.user.name=data.invite.guestName;run=null;
   try{localStorage.removeItem(cacheKey);}catch{}
-  if(practiceProgress.done)showPracticeResults();else nextPracticeModule();
+  if(practiceProgress.done){const bank=await guestQuestionBank(guestId);questionMap=new Map(bank.questions.map(q=>[q.id,q]));showPracticeResults();}else nextPracticeModule();
  }catch(error){
   if(reason==='manual'&&remainingMs(run,serverNow())===0){pendingSubmit=false;return finishGuest('time-expired');}
   root.innerHTML=`<main class="assignment-opening"><h1>Your module needs a connection.</h1><p>${escape(error.message)}</p><p>Your attempt is still locked to this browser. Reconnect and retry.</p><button id="retry-submit">Retry submission</button></main>`;

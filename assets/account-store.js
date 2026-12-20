@@ -1,6 +1,7 @@
 import {assignmentVisibleTo} from './assignment-audience.js';
 import {firebaseConfig} from './firebase-config.js';
 import {guestManifest} from './guest-test-model.js';
+import {tierFor} from './membership-model.js';
 import {codeHash,newCode,isTeacher,hasAccountAccess,friendlyAccountError} from './account-model.js';
 let sdk,auth,db,boot,version=0,unsubProfile,unsubProgress,unsubPlanner;
 let state={loading:true,user:null,profile:null,progress:{},planner:{},error:''};const listeners=new Set();
@@ -21,13 +22,26 @@ export function startAccount(){return boot??=(async()=>{try{
   try{
    const profile=ref('friprepUsers',user.uid),snapshot=await sdk.getDoc(profile);if(ticket!==version)return;
    if(!snapshot.exists())await sdk.setDoc(profile,{name:user.displayName||'Student',email:user.email||'',mode:null,classroomId:null,createdAt:now()});
+   let privateAccess=isTeacher(user);
+   if(!privateAccess){const config=(await sdk.getDoc(ref('friprepAppConfig','membership'))).data();privateAccess=config?.enabled===false;
+    if(!privateAccess){const [beta,billing]=await Promise.all([sdk.getDoc(ref('friprepBetaClaims',user.uid)),sdk.getDoc(ref('friprepBilling',user.uid))]);privateAccess=['beta','full'].includes(tierFor({beta:beta.data(),billing:billing.data(),enabled:true}));}}
    if(ticket!==version)return;
-   unsubProfile=sdk.onSnapshot(profile,doc=>{if(ticket!==version)return;emit({profile:doc.data(),loading:false});if(!unsubProgress&&hasAccountAccess(user))unsubProgress=sdk.onSnapshot(sdk.collection(db,'friprepUsers',user.uid,'progress'),snap=>{if(ticket!==version)return;const progress=Object.fromEntries(snap.docs.map(doc=>[doc.id,doc.data()]));emit({progress});if(snap.metadata?.fromCache!==true){const questionIds=Object.entries(progress).filter(([,p])=>p.checked&&typeof p.selected==='string'&&p.selected.trim()).map(([id])=>id);void sdk.setDoc(ref('friprepUsers',user.uid,'history','questions'),{questionIds,updatedAt:now()}).catch(()=>{});}window.dispatchEvent(new CustomEvent('friprep-account-progress',{detail:{uid:user.uid,progress}}));},error=>emit({error:friendlyAccountError(error)}));if(!unsubPlanner&&hasAccountAccess(user))unsubPlanner=sdk.onSnapshot(sdk.collection(db,'friprepUsers',user.uid,'planner'),snap=>{if(ticket!==version)return;emit({planner:Object.fromEntries(snap.docs.map(doc=>[doc.id,{...doc.data(),updatedAtMs:doc.data().updatedAt?.toMillis?.()||0}]))});},error=>emit({error:'Your daily focus couldn’t sync. Device-saved focus labels are still available.'}));},error=>emit({loading:false,error:friendlyAccountError(error)}));
+   unsubProfile=sdk.onSnapshot(profile,doc=>{if(ticket!==version)return;emit({profile:doc.data(),loading:false});if(!unsubProgress&&privateAccess)unsubProgress=sdk.onSnapshot(sdk.collection(db,'friprepUsers',user.uid,'progress'),snap=>{if(ticket!==version)return;const progress=Object.fromEntries(snap.docs.map(doc=>[doc.id,doc.data()]));emit({progress});if(snap.metadata?.fromCache!==true){const questionIds=Object.entries(progress).filter(([,p])=>p.checked&&typeof p.selected==='string'&&p.selected.trim()).map(([id])=>id);void sdk.setDoc(ref('friprepUsers',user.uid,'history','questions'),{questionIds,updatedAt:now()}).catch(()=>{});}window.dispatchEvent(new CustomEvent('friprep-account-progress',{detail:{uid:user.uid,progress}}));},error=>emit({error:friendlyAccountError(error)}));if(!unsubPlanner&&privateAccess)unsubPlanner=sdk.onSnapshot(sdk.collection(db,'friprepUsers',user.uid,'planner'),snap=>{if(ticket!==version)return;emit({planner:Object.fromEntries(snap.docs.map(doc=>[doc.id,{...doc.data(),updatedAtMs:doc.data().updatedAt?.toMillis?.()||0}]))});},error=>emit({error:'Your daily focus couldn’t sync. Device-saved focus labels are still available.'}));},error=>emit({loading:false,error:friendlyAccountError(error)}));
   }catch(error){if(ticket===version)emit({loading:false,error:friendlyAccountError(error)});}
  },error=>emit({loading:false,error:friendlyAccountError(error)}));
  }catch(error){emit({loading:false,error:friendlyAccountError(error)});throw error;}})();}
 export async function signIn(){await startAccount();if(!auth)throw Error('Google sign-in is unavailable. Please try again.');const provider=new sdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await sdk.signInWithPopup(auth,provider);}
 export const signOut=()=>sdk.signOut(auth);
+export async function getIdToken(){await startAccount();await auth.authStateReady();return auth.currentUser?auth.currentUser.getIdToken():null;}
+export async function generateBetaCode(label='Beta access'){
+ requireTeacher();const code=newCode(),hash=await codeHash(code);await sdk.setDoc(ref('friprepBetaCodes',hash),{label:label.trim().slice(0,100)||'Beta access',createdBy:state.user.uid,createdAt:now(),expiresAt:sdk.Timestamp.fromMillis(Date.now()+30*86400000),usedBy:null,enabled:true});return code;
+}
+export async function redeemBetaCode(code){
+ if(!hasAccountAccess(state.user))throw Error('Sign in with Google before using your beta code.');
+ const uid=state.user.uid,hash=await codeHash(code),source=ref('friprepBetaCodes',hash),claim=ref('friprepBetaClaims',uid);
+ await sdk.runTransaction(db,async tx=>{const [snapshot,existing]=await Promise.all([tx.get(source),tx.get(claim)]);if(existing.exists()&&existing.data().enabled)throw Error('Your account already has beta access.');const value=snapshot.data();if(!snapshot.exists()||!value.enabled||value.usedBy||value.expiresAt.toMillis()<=Date.now())throw Error('That beta code is invalid, expired, or already used. Ask your teacher for a new code.');tx.update(source,{usedBy:uid});tx.set(claim,{codeHash:hash,enabled:true,claimedAt:now()});});
+}
+
 function requireTeacher(){if(!isTeacher(state.user))throw Error('Teacher access is required.');}
 export async function generateGuestTest(test,label=''){
  requireTeacher();const id=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');

@@ -1,3 +1,4 @@
+import {contentFetch} from './content-fetch.js';
 import {mountReadingTools,clearReadingTools} from './reading-highlights.js';
 import {filterByCompletion} from './assignment-audience.js';
 import {cleanResultExplanation} from './assignment-results.js';
@@ -87,7 +88,7 @@ function showError(message,code){
 async function load(force=false){
   if(busy)return;busy=true;$('#refresh').disabled=true;
   try{
-    const response=await fetch('/question-bank.json'+(force?'?refresh='+Math.floor(Date.now()/30000):''),{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    const response=await contentFetch('/question-bank.json'+(force?'?refresh='+Math.floor(Date.now()/30000):''),{cache:'no-store',signal:AbortSignal.timeout(20000)});
     let result;try{result=await response.json();}catch{throw Error('The question-bank file is not available yet. Run the site build and deploy its public output.');}
     if(!response.ok){const error=Error(result.message||'The linked questions could not be loaded.');error.code=result.error;throw error;}
     const old=new Map(questions.map(q=>[q.id,q]));

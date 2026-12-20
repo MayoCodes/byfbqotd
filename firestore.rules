@@ -5,7 +5,7 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
-    function owner(uid) { return google() && request.auth.uid == uid; }
+    function owner(uid) { return accountUser() && request.auth.uid == uid && studentAccess(); }
     function googleName() {
       return ('name' in request.auth.token && request.auth.token.name != '')
         ? request.auth.token.name : 'Reader';
@@ -144,7 +144,60 @@ service cloud.firestore {
     function accountUser() { return google() && request.auth.token.email_verified == true; }
     function teacher() { return accountUser() && request.auth.token.email.lower() == 'ray.r.hossain@gmail.com'; }
     function member(classId) {
-      return accountUser() && exists(/databases/$(database)/documents/friprepClassrooms/$(classId)/members/$(request.auth.uid));
+      return studentAccess() && exists(/databases/$(database)/documents/friprepClassrooms/$(classId)/members/$(request.auth.uid));
+    }
+    function paymentsEnabled() {
+      return !exists(/databases/$(database)/documents/friprepAppConfig/membership)
+        || get(/databases/$(database)/documents/friprepAppConfig/membership).data.enabled != false;
+    }
+    function betaAccess() {
+      return exists(/databases/$(database)/documents/friprepBetaClaims/$(request.auth.uid))
+        && get(/databases/$(database)/documents/friprepBetaClaims/$(request.auth.uid)).data.enabled == true;
+    }
+    function paidAccess() {
+      let path = /databases/$(database)/documents/friprepBilling/$(request.auth.uid);
+      return exists(path) && get(path).data.active == true && get(path).data.accessUntilMs > request.time.toMillis();
+    }
+    function studentAccess() { return accountUser() && (!paymentsEnabled() || teacher() || betaAccess() || paidAccess()); }
+    match /friprepAppConfig/membership { allow get: if true; allow list, write: if false; }
+    match /friprepBilling/{uid} {
+      allow get: if accountUser() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /friprepBetaCodes/{hash} {
+      allow get: if accountUser();
+      allow list: if teacher();
+      allow create: if teacher() && hash.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['label','createdBy','createdAt','expiresAt','usedBy','enabled'])
+        && request.resource.data.label is string && request.resource.data.label.size() <= 100
+        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp && request.resource.data.expiresAt > request.time
+        && request.resource.data.usedBy == null && request.resource.data.enabled == true;
+      allow update: if teacher()
+        ? request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabled']) && request.resource.data.enabled is bool
+        : accountUser() && resource.data.enabled == true && resource.data.usedBy == null && resource.data.expiresAt > request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy'])
+          && request.resource.data.usedBy == request.auth.uid
+          && getAfter(/databases/$(database)/documents/friprepBetaClaims/$(request.auth.uid)).data.codeHash == hash;
+      allow delete: if teacher();
+    }
+    match /friprepBetaClaims/{uid} {
+      function validClaim() {
+        let next=request.resource.data;
+        return accountUser() && request.auth.uid == uid
+          && next.keys().hasOnly(['codeHash','enabled','claimedAt']) && next.enabled == true && next.claimedAt == request.time
+          && next.codeHash is string && next.codeHash.matches('^[a-f0-9]{64}$')
+          && get(/databases/$(database)/documents/friprepBetaCodes/$(next.codeHash)).data.enabled == true
+          && get(/databases/$(database)/documents/friprepBetaCodes/$(next.codeHash)).data.usedBy == null
+          && get(/databases/$(database)/documents/friprepBetaCodes/$(next.codeHash)).data.expiresAt > request.time
+          && getAfter(/databases/$(database)/documents/friprepBetaCodes/$(next.codeHash)).data.usedBy == uid;
+      }
+      allow get: if accountUser() && (request.auth.uid == uid || teacher());
+      allow list: if teacher();
+      allow create: if validClaim();
+      allow update: if (teacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabled']) && request.resource.data.enabled is bool)
+        || (resource.data.enabled == false && validClaim());
+      allow delete: if false;
     }
     match /friprepUsers/{uid} {
       allow get: if accountUser() && (request.auth.uid == uid || teacher());
@@ -155,7 +208,7 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.mode == null && request.resource.data.classroomId == null
         && request.resource.data.createdAt == request.time;
-      allow update: if accountUser() && request.auth.uid == uid
+      allow update: if studentAccess() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mode','classroomId'])
         && request.resource.data.mode in [null,'self-study','classroom']
         && (request.resource.data.classroomId == null
@@ -164,33 +217,33 @@ service cloud.firestore {
         && (request.resource.data.mode != 'classroom' || request.resource.data.classroomId != null);
       allow delete: if false;
       match /planner/{date} {
-        allow read: if accountUser() && request.auth.uid == uid;
-        allow create, update: if accountUser() && request.auth.uid == uid
+        allow read: if studentAccess() && request.auth.uid == uid;
+        allow create, update: if studentAccess() && request.auth.uid == uid
           && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           && request.resource.data.keys().hasOnly(['label','updatedAt'])
           && request.resource.data.label is string && request.resource.data.label.size() <= 140
           && request.resource.data.updatedAt == request.time;
-        allow delete: if accountUser() && request.auth.uid == uid;
+        allow delete: if studentAccess() && request.auth.uid == uid;
       }
       match /classrooms/{classId} {
-        allow read: if accountUser() && request.auth.uid == uid;
-        allow create, update: if accountUser() && request.auth.uid == uid
+        allow read: if studentAccess() && request.auth.uid == uid;
+        allow create, update: if studentAccess() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['joinedAt'])
           && request.resource.data.joinedAt == request.time
           && existsAfter(/databases/$(database)/documents/friprepClassrooms/$(classId)/members/$(uid));
         allow delete: if false;
       }
       match /history/{historyId} {
-        allow read: if accountUser() && (request.auth.uid == uid || teacher());
-        allow create, update: if accountUser() && (request.auth.uid == uid || teacher()) && historyId == 'questions'
+        allow read: if studentAccess() && (request.auth.uid == uid || teacher());
+        allow create, update: if studentAccess() && (request.auth.uid == uid || teacher()) && historyId == 'questions'
           && request.resource.data.keys().hasOnly(['questionIds','updatedAt'])
           && request.resource.data.questionIds is list && request.resource.data.questionIds.size() <= 10000
           && request.resource.data.updatedAt == request.time;
         allow delete: if false;
       }
       match /progress/{questionId} {
-        allow read: if accountUser() && (request.auth.uid == uid || teacher());
-        allow create, update: if accountUser() && request.auth.uid == uid
+        allow read: if studentAccess() && (request.auth.uid == uid || teacher());
+        allow create, update: if studentAccess() && request.auth.uid == uid
           && questionId.matches('^[A-Za-z0-9_-]{1,100}$')
           && request.resource.data.keys().hasOnly(['selected','checked','correct','bookmarked','subject','domain','skill','updatedAt'])
           && request.resource.data.selected is string && request.resource.data.selected.size() <= 200
@@ -203,7 +256,7 @@ service cloud.firestore {
       }
     }
     match /friprepClassInvites/{hash} {
-      allow get: if accountUser();
+      allow get: if studentAccess();
       allow list: if teacher();
       allow create, update: if teacher() && hash.matches('^[a-f0-9]{64}$')
         && request.resource.data.keys().hasOnly(['classroomId','enabled','createdAt'])
@@ -221,9 +274,9 @@ service cloud.firestore {
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100;
       allow delete: if false;
       match /members/{uid} {
-        allow get: if teacher() || (accountUser() && request.auth.uid == uid);
+        allow get: if teacher() || (studentAccess() && request.auth.uid == uid);
         allow list: if teacher();
-        allow create: if accountUser() && request.auth.uid == uid
+        allow create: if studentAccess() && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['name','email','joinedAt','inviteHash'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 200
           && request.resource.data.email == request.auth.token.email && request.resource.data.joinedAt == request.time

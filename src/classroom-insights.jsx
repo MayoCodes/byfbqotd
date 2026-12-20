@@ -1,3 +1,4 @@
+import {contentFetch} from '../assets/content-fetch.js';
 import {SharedTestScores} from './shared-test-scores.jsx';
 import React,{useState,useEffect,useMemo} from 'react';
 import {Button,Card} from '@heroui/react';
@@ -6,7 +7,7 @@ import {summarizeAttempts} from '../assets/classroom-analytics.js';
 import {durationText} from '../assets/assignment-model.js';
 import {friendlyAccountError} from '../assets/account-model.js';
 let bankPromise;
-const loadBank=()=>bankPromise??=Promise.all(['/question-bank.json','/practice-test-questions.json','/practice-tests.json'].map(async path=>{const res=await fetch(path,{cache:'no-store'});if(!res.ok)throw Error('Question details could not be loaded.');const data=await res.json();return path==='/practice-tests.json'?data:data.questions;})).then(([bank,tests,catalog])=>({questions:new Map([...bank,...tests].map(q=>[q.id,q])),catalog})).catch(error=>{bankPromise=null;throw error;});
+const loadBank=()=>bankPromise??=Promise.all(['/question-bank.json','/practice-test-questions.json','/practice-tests.json'].map(async path=>{const res=await contentFetch(path+(path.includes('practice-tests.json')?'':'?purpose=analytics'),{cache:'no-store'});if(!res.ok)throw Error('Question details could not be loaded.');const data=await res.json();return path==='/practice-tests.json'?data:data.questions;})).then(([bank,tests,catalog])=>({questions:new Map([...bank,...tests].map(q=>[q.id,q])),catalog})).catch(error=>{bankPromise=null;throw error;});
 const score=n=>n==null?'—':n+'%';
 export function ClassroomInsights({classroomId,submissions=[],assignments=[],members=[],teacher=false}){
  const [attempts,setAttempts]=useState([]),[map,setMap]=useState(new Map()),[catalog,setCatalog]=useState([]),[student,setStudent]=useState('all'),[source,setSource]=useState('all'),[level,setLevel]=useState('domain'),[domain,setDomain]=useState('all'),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);

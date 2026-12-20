@@ -1,3 +1,4 @@
+import {contentFetch} from './content-fetch.js';
 const USE_FIREBASE_EMULATORS=false;
 
 import {firebaseConfig} from './firebase-config.js';
@@ -272,7 +273,7 @@ async function initialize(){
   }catch{storageOK=false;connectionError='Enable browser storage to preserve your attempt.';welcome();return;}
   if(!firebaseConfig.apiKey||!firebaseConfig.projectId||!firebaseConfig.appId){connectionError='This quiz is not connected yet. Please check back once the host has finished setup.';welcome();return;}
   try{
-    const dailyResponse=await fetch('/api/daily',{cache:'no-store'});if(!dailyResponse.ok)throw Error('The daily question could not be loaded.');dailySpec=await dailyResponse.json();question=dailySpec.question;serverAnchor=dailySpec.serverNow;perfAnchor=performance.now();
+    const dailyResponse=await contentFetch('/api/daily',{cache:'no-store'});if(!dailyResponse.ok)throw Error('The daily question could not be loaded.');dailySpec=await dailyResponse.json();question=dailySpec.question;serverAnchor=dailySpec.serverNow;perfAnchor=performance.now();
     const base='https://www.gstatic.com/firebasejs/13.2.0/';
     const [{initializeApp},{getAuth,setPersistence,browserLocalPersistence,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,connectAuthEmulator},firestore]=await Promise.all([
       import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore-lite.js')

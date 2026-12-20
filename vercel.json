@@ -20,7 +20,20 @@
   },
   "functions": {
     "api/daily.js": {
-      "includeFiles": "{data/daily-pool.json,public/question-bank.json}"
+      "includeFiles": "{data/daily-pool.json,private-data/question-bank.json}"
+    },
+    "api/content.js": {
+      "includeFiles": "{private-data/**,public/practice-tests.json}"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/question-bank.json",
+      "destination": "/api/content?dataset=bank"
+    },
+    {
+      "source": "/practice-test-questions.json",
+      "destination": "/api/content?dataset=practice"
+    }
+  ]
 }
