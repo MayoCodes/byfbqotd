@@ -6,7 +6,8 @@ export function nextSAT(now=new Date(),dates=SAT_DATES){
  const date=dates.find(value=>Date.parse(value+'T00:00:00Z')>=today);
  return date?{date,days:Math.round((Date.parse(date+'T00:00:00Z')-today)/86400000)}:null;
 }
-export const isTeacher=user=>!!user?.emailVerified&&user.email?.toLowerCase()===TEACHER_EMAIL&&user.providerData?.some(p=>p.providerId==='google.com');
+export const hasAccountAccess=user=>!!user?.emailVerified&&!!user.providerData?.some(p=>p.providerId==='google.com');
+export const isTeacher=user=>hasAccountAccess(user)&&user.email?.toLowerCase()===TEACHER_EMAIL;
 export function normalizedCode(value){return String(value||'').toUpperCase().replace(/[\s-]/g,'');}
 export async function codeHash(value){const code=normalizedCode(value);if(!/^[A-Z0-9]{16,64}$/.test(code))throw Error('Enter the full code your teacher shared with you.');return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(n=>n.toString(16).padStart(2,'0')).join('');}
 export function newCode(){const bytes=crypto.getRandomValues(new Uint8Array(16));return [...bytes].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{1,4}/g).join('-');}

@@ -11,34 +11,33 @@ The website code uses the existing Firebase project `broyourefriedbro`. It does 
 5. Manually create a Vercel deployment from `main`. Automatic deployments stay disabled.
 6. Open `/dashboard` and sign in with **ray.r.hossain@gmail.com**. Teacher access requires Google's verified email, checked in both the client and Firestore rules. No student can assign themselves a teacher role.
 
-The Codex machine's existing Firebase CLI login did not have this project in its accessible projects, so no live Firebase rules were published by Codex. The assignment rules were verified locally with the Firestore emulator. Firebase Console also validates the rules before publishing; use the two-account checklist below before distributing access.
+Verified Google sign-in grants app access immediately. Existing profiles do not need an `activated` field or a migration. Historical activation-code documents are no longer used and can stay in the database. Publishing the updated rules is required; deploying the website alone does not publish Firestore rules.
 
 ## Teacher workflow
 
-- Generate an activation code under **Student activation**, and copy it immediately. Only its SHA-256 hash is saved, not the original code. It expires in 30 days and can only activate one Google account.
-- Create a classroom and copy its separate classroom join code. This code can be shared with the group; students must activate their own accounts first. You can generate another join code later. Existing join codes remain active until disabled in Firestore.
+- Create a classroom and copy its separate classroom join code. This code can be shared with the group; students sign in with Google first. You can generate another join code later. Existing join codes remain active until disabled in Firestore.
 - Publish assignments using question IDs from the question bank. An assignment link opens a separate test screen with only those questions. Students submit their work from the test’s review screen.
 - Post a grade by selecting the student and assignment. Posting again for that pair updates the existing grade instead of creating a duplicate. Only the teacher writes classroom grades.
 - Classroom and category averages are points-weighted across teacher-posted grades. Practice accuracy is shown separately and is self-reported practice, not a protected exam score.
 
 ## Student workflow
 
-Google sign-in → one-use activation code → join classroom or self-study. Students who choose self-study can join a classroom later. Practice records save under their Firebase UID and are also cached under a UID-specific device key. Anonymous device practice is not silently imported into a signed-in account.
+Google sign-in → join classroom or self-study. Students who choose self-study can join a classroom later. Practice records save under their Firebase UID and are also cached under a UID-specific device key. Anonymous device practice is not silently imported into a signed-in account.
 
-Students see only their own grades and submissions. The teacher can see the classroom roster and grades. The static question bank remains publicly accessible; activation protects account/classroom features, not downloads of the public question JSON.
+Students see only their own grades and submissions. The teacher can see the classroom roster and grades. The static question bank remains publicly accessible; verified sign-in and classroom membership protect private account/classroom records, not downloads of the public question JSON.
 
 ## Two-account smoke test
 
-1. Teacher signs in and creates an activation code and a classroom.
-2. A separate Google student account activates, then joins using the classroom code.
-3. A different student cannot reuse the consumed activation code.
+1. Teacher signs in and creates a classroom.
+2. A separate Google student account signs in, chooses self-study, and saves a practice answer.
+3. The student joins using the classroom code. A different signed-in student without classroom membership cannot read its private records.
 4. Teacher publishes an assignment. Student sees it, opens the limited question set, checks each answer, and submits.
 5. Teacher posts a grade. Student refreshes the dashboard and sees the grade and category average. Another student must not be able to read that grade.
 6. Sign out and sign into another account on the same device: saved answers from the first account must not appear.
 
 ## Developer configuration
 
-The public Firebase web configuration now lives in `assets/firebase-config.js` and is shared by the daily challenge and accounts. It contains public application settings, never a service-account key or activation code. Teacher email must be updated in both `assets/account-model.js` and `firestore.rules` if ownership changes.
+The public Firebase web configuration now lives in `assets/firebase-config.js` and is shared by the daily challenge and accounts. It contains public application settings, never a service-account key. Teacher email must be updated in both `assets/account-model.js` and `firestore.rules` if ownership changes.
 
 The next-SAT countdown uses the confirmed calendar in `assets/account-model.js`, sourced from [College Board](https://satsuite.collegeboard.org/sat/dates-deadlines). It stops showing a date when the confirmed calendar is exhausted; add future confirmed dates there rather than inventing a schedule.
 
@@ -61,3 +60,19 @@ Publish the latest **complete** Firestore rules before manually deploying `main`
 ## Student results and explanations
 
 Submitting either assignment mode opens a results screen with the final percentage, counts, a filterable question review, and source explanations with math formatting. Unanswered questions with valid keys count toward the denominator. Missing or image-only keys are labeled not scored and excluded. Historical capture-time wrong-choice feedback is omitted. Results read the acknowledged saved answers; teacher grades remain teacher-controlled. Opening an already submitted assignment returns to this review automatically. No extra Firestore rules are needed for this results feature.
+
+## Rename Firebase branding without migrating student data
+
+The project ID `broyourefriedbro` cannot be changed after Firebase provisions its resources. Renaming the project in **Project settings → General → Project name** changes its console label, not the default login domain or database identifiers. Keep the current `projectId`, `appId`, and storage settings to preserve this project's users and data.
+
+To replace the visible `broyourefriedbro.firebaseapp.com` login address:
+
+1. Choose an authentication subdomain of a domain you own, such as `auth.yourdomain.com`.
+2. Connect it in **Firebase Hosting → Add custom domain**, follow its DNS ownership checks, and wait for the SSL certificate to be ready. The main website can remain on Vercel.
+3. Add the subdomain in **Authentication → Settings → Authorized domains**.
+4. In **Google Cloud → Google Auth Platform → Clients**, open the OAuth web client used by Firebase and add `https://auth.yourdomain.com/__/auth/handler` to its authorized redirect URIs.
+5. After the domain is ready, change only `authDomain` in `assets/firebase-config.js` to `auth.yourdomain.com`, then build and manually redeploy Vercel. Verify Google sign-in before removing any existing redirect URI.
+
+The public OAuth app name can also be set to **Friprep** in **Google Auth Platform → Branding**. For an external app in production, Google requires branding verification before showing the name/logo to all users. That name does not rename the Firebase project ID or its default domain. See [Google OAuth branding](https://support.google.com/cloud/answer/15549049).
+
+Official references: [Firebase project identifiers](https://firebase.google.com/docs/projects/learn-more#project-identifiers), [custom Google sign-in domains](https://firebase.google.com/docs/auth/web/google-signin#customizing-the-redirect-domain-for-google-sign-in).

@@ -61,12 +61,19 @@ test('production share store sends once, preserves activity, and lists only clas
  await assert.rejects(store.sharePracticeReport('not-joined',report));
 });
 
-test('a new verified Google student can create their profile before activation without gaining classroom or teacher access',async()=>{
+test('a new verified Google student can use private practice without activation and cannot gain classroom or teacher access',async()=>{
  const fresh=env.authenticatedContext('new-google-student',auth('new-student@example.test')).firestore();
  const profile=doc(fresh,'friprepUsers','new-google-student');
  await assertSucceeds(getDoc(profile));
  await assertSucceeds(setDoc(profile,{name:'New student',email:'new-student@example.test',mode:null,classroomId:null,createdAt:serverTimestamp()}));
  assert.equal((await assertSucceeds(getDoc(profile))).data().name,'New student');
+ await assertSucceeds(updateDoc(profile,{mode:'self-study'}));
+ const progress=doc(fresh,'friprepUsers','new-google-student','progress','q1');
+ await assertSucceeds(setDoc(progress,{selected:'13/16',checked:true,correct:true,bookmarked:false,subject:'Math',domain:'Algebra',skill:'Exponents',updatedAt:serverTimestamp()}));
+ await assertSucceeds(setDoc(doc(fresh,'friprepUsers','new-google-student','planner','2026-12-20'),{label:'Algebra',updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(other,'friprepUsers','new-google-student','progress','q1')));
+ await assertFails(updateDoc(profile,{mode:'classroom',classroomId:'room'}));
+ await assertFails(updateDoc(profile,{role:'teacher'}));
  await assertFails(getDoc(doc(fresh,'friprepUsers','student')));
  await assertFails(getDoc(doc(fresh,...room)));
  await assertFails(updateDoc(profile,{activated:true}));
@@ -117,4 +124,15 @@ test('Hard English daily attempts rank against the English pool and stay separat
  await assertSucceeds(updateDoc(attempt,{status:'answered',answer:spec.correctAnswer,response:spec.correctAnswer,finishedAt:serverTimestamp()}));
  const saved=(await getDoc(attempt)).data();await assertSucceeds(setDoc(score,{name:saved.name,elapsed:Math.floor(saved.finishedAt.toMillis())-Math.floor(saved.startedAt.toMillis()),finishedAt:saved.finishedAt}));
  await assertFails(updateDoc(attempt,{answer:'wrong',response:'wrong',finishedAt:serverTimestamp()}));
+});
+
+test('legacy inactive profiles work without migration, while anonymous users and activation paths stay closed',async()=>{
+ const legacy=env.authenticatedContext('legacy-inactive',auth('legacy@example.test')).firestore();
+ await env.withSecurityRulesDisabled(async ctx=>{await setDoc(doc(ctx.firestore(),'friprepUsers','legacy-inactive'),{name:'Legacy',email:'legacy@example.test',mode:null,classroomId:null,activated:false});});
+ await assertSucceeds(updateDoc(doc(legacy,'friprepUsers','legacy-inactive'),{mode:'self-study'}));
+ await assertSucceeds(setDoc(doc(legacy,'friprepUsers','legacy-inactive','planner','2026-12-20'),{label:'Reading',updatedAt:serverTimestamp()}));
+ const anonymous=env.authenticatedContext('guest',{firebase:{sign_in_provider:'anonymous'}}).firestore();
+ await assertFails(getDoc(doc(anonymous,'friprepUsers','legacy-inactive')));
+ await assertFails(getDocs(collection(legacy,'friprepActivationCodes')));
+ await assertFails(setDoc(doc(legacy,'friprepActivationClaims','legacy-inactive'),{codeHash:'a'.repeat(64),activatedAt:serverTimestamp()}));
 });
