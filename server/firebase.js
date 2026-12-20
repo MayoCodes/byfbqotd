@@ -1,14 +1,48 @@
+import {createPublicKey,verify as verifySignature} from 'node:crypto';
 import {firebaseConfig} from '../assets/firebase-config.js';
 import {ApiError} from './errors.js';
 let admin;
 const firebase=()=>admin??=Promise.all([import('firebase-admin/app'),import('firebase-admin/auth'),import('firebase-admin/firestore')]).then(([app,auth,store])=>({...app,...auth,...store}));
 const app=(sdk,name,options)=>sdk.getApps().find(a=>a.name===name)||sdk.initializeApp({projectId:firebaseConfig.projectId,...options},name);
+
+// Verify a Firebase ID token with Google's public certificates. This uses only
+// the Node.js crypto module, so it works even if the admin package fails to load.
+const CERT_URL='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
+let certCache={keys:null,expires:0};
+async function publicKeys(){
+ const now=Date.now();
+ if(certCache.keys&&certCache.expires>now)return certCache.keys;
+ let response;
+ try{response=await fetch(CERT_URL,{signal:AbortSignal.timeout(8000),cache:'no-store'});}catch(error){throw Object.assign(new Error('Certificate request failed: '+error.message),{authUnavailable:true});}
+ if(!response.ok)throw Object.assign(new Error('Certificate request returned '+response.status),{authUnavailable:true});
+ const keys=await response.json(),maxAge=Number((response.headers.get('cache-control')||'').match(/max-age=(\d+)/)?.[1]||3600);
+ certCache={keys,expires:now+maxAge*1000};
+ return keys;
+}
+function badToken(reason){return Object.assign(new Error(reason),{code:'invalid-token'});}
+async function verifyFirebaseIdToken(token){
+ const parts=token.split('.');
+ if(parts.length!==3)throw badToken('malformed-token');
+ let header,claims;
+ try{header=JSON.parse(Buffer.from(parts[0],'base64url').toString('utf8'));claims=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'));}catch{throw badToken('malformed-token');}
+ if(header.alg!=='RS256'||typeof header.kid!=='string')throw badToken('unsupported-token');
+ const keys=await publicKeys(),cert=keys[header.kid];
+ if(!cert)throw badToken('unknown-key');
+ let valid=false;
+ try{valid=verifySignature('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),createPublicKey(cert),Buffer.from(parts[2],'base64url'));}catch{throw badToken('bad-signature');}
+ if(!valid)throw badToken('bad-signature');
+ const now=Math.floor(Date.now()/1000),aud=firebaseConfig.projectId,iss='https://securetoken.google.com/'+aud;
+ if(claims.aud!==aud||claims.iss!==iss||typeof claims.sub!=='string'||!claims.sub||claims.sub.length>128)throw badToken('bad-claims');
+ if(typeof claims.exp!=='number'||claims.exp<=now)throw badToken('expired');
+ if(typeof claims.iat!=='number'||claims.iat>now+60)throw badToken('bad-issued-at');
+ if(typeof claims.auth_time==='number'&&claims.auth_time>now+60)throw badToken('bad-auth-time');
+ return {uid:claims.sub,email:claims.email,email_verified:claims.email_verified===true,firebase:{sign_in_provider:claims.firebase?.sign_in_provider}};
+}
 export async function identity(req,{anonymous=false,optional=false}={}){
  const match=String(req.headers?.authorization||'').match(/^Bearer ([A-Za-z0-9._-]{20,20000})$/);
  if(!match){if(optional)return null;throw new ApiError(401,'Sign in with Google to continue.','sign-in-required');}
- let sdk,user;
- try{sdk=await firebase();}catch(error){console.error('Friprep auth load:',error?.code||error?.name||'load-failed',error?.message||'');throw new ApiError(503,'Sign-in could not be checked. Please try again in a moment.','auth-unavailable');}
- try{user=await sdk.getAuth(app(sdk,'friprep-token-verifier',{})).verifyIdToken(match[1]);}catch(error){console.error('Friprep token check:',error?.code||error?.name||'verify-failed',error?.message||'');if(['auth/network-request-failed'].includes(error?.code))throw new ApiError(503,'Sign-in could not be checked. Please try again in a moment.','auth-unavailable');throw new ApiError(401,'Your sign-in expired. Please sign in again.','invalid-token');}
+ let user;
+ try{user=await verifyFirebaseIdToken(match[1]);}catch(error){console.error('Friprep token check:',error?.code||error?.name||'verify-failed',error?.message||'');if(error?.authUnavailable)throw new ApiError(503,'Sign-in could not be checked. Please try again in a moment.','auth-unavailable');throw new ApiError(401,'Your sign-in expired. Please sign in again.','invalid-token');}
  Object.defineProperty(user,'_idToken',{value:match[1],enumerable:false});
  const provider=user.firebase?.sign_in_provider;
  if(anonymous&&provider==='anonymous')return user;
