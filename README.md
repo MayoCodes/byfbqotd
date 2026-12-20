@@ -169,6 +169,8 @@ Practice Test 9 has a full stored-content/rendering audit in `docs/test9-format-
 
 ### Beta access and full membership
 
+The shared beta code is `SAT2027` (`SHARED_BETA_CODE` in `assets/membership-model.js`). Any verified Google user can enter it once to claim limited access: Tests 4–9 and up to 20 hard questions per subcategory. The claim is stored at `friprepBetaClaims/{uid}` with the code hash; no `friprepBetaCodes` document is needed for the shared code. Users without full access see a sticky bottom-right button that links to `/billing`.
+
 Students need one of two access levels once membership is on:
 
 - **Beta access** uses a one-use teacher invitation code. It unlocks Practice Tests 4–9 (full tests and single modules) and up to 20 hard questions from each subject/domain/skill group in the question bank. The beta question set is fixed at build time from `data/beta-question-ids.json`; refreshing or changing the URL does not expand it.

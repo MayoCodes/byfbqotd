@@ -192,11 +192,18 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/friprepBetaCodes/$(next.codeHash)).data.expiresAt > request.time
           && getAfter(/databases/$(database)/documents/friprepBetaCodes/$(next.codeHash)).data.usedBy == uid;
       }
+      // The shared beta code SAT2027 can be claimed as beta access by any verified Google account.
+      function sharedClaim() {
+        let next=request.resource.data;
+        return accountUser() && request.auth.uid == uid
+          && next.keys().hasOnly(['codeHash','enabled','claimedAt']) && next.enabled == true && next.claimedAt == request.time
+          && next.codeHash == '4a2f8b3e5675660b0c58f685fc082e4f5015e12148451695a2719850beaa9f97';
+      }
       allow get: if accountUser() && (request.auth.uid == uid || teacher());
       allow list: if teacher();
-      allow create: if validClaim();
+      allow create: if validClaim() || sharedClaim();
       allow update: if (teacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabled']) && request.resource.data.enabled is bool)
-        || (resource.data.enabled == false && validClaim());
+        || (resource.data.enabled == false && (validClaim() || sharedClaim()));
       allow delete: if false;
     }
     match /friprepUsers/{uid} {

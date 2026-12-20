@@ -1,7 +1,7 @@
 import {assignmentVisibleTo} from './assignment-audience.js';
 import {firebaseConfig} from './firebase-config.js';
 import {guestManifest} from './guest-test-model.js';
-import {tierFor} from './membership-model.js';
+import {tierFor,isSharedBetaCode,SHARED_BETA_HASH} from './membership-model.js';
 import {codeHash,newCode,isTeacher,hasAccountAccess,friendlyAccountError} from './account-model.js';
 let sdk,auth,db,boot,version=0,unsubProfile,unsubProgress,unsubPlanner;
 let state={loading:true,user:null,profile:null,progress:{},planner:{},error:''};const listeners=new Set();
@@ -38,7 +38,9 @@ export async function generateBetaCode(label='Beta access'){
 }
 export async function redeemBetaCode(code){
  if(!hasAccountAccess(state.user))throw Error('Sign in with Google before using your beta code.');
- const uid=state.user.uid,hash=await codeHash(code),source=ref('friprepBetaCodes',hash),claim=ref('friprepBetaClaims',uid);
+ const uid=state.user.uid,claim=ref('friprepBetaClaims',uid);
+ if(isSharedBetaCode(code)){await sdk.runTransaction(db,async tx=>{const existing=await tx.get(claim);if(existing.exists()&&existing.data().enabled)throw Error('Your account already has beta access.');tx.set(claim,{codeHash:SHARED_BETA_HASH,enabled:true,claimedAt:now()});});return;}
+ const hash=await codeHash(code),source=ref('friprepBetaCodes',hash);
  await sdk.runTransaction(db,async tx=>{const [snapshot,existing]=await Promise.all([tx.get(source),tx.get(claim)]);if(existing.exists()&&existing.data().enabled)throw Error('Your account already has beta access.');const value=snapshot.data();if(!snapshot.exists()||!value.enabled||value.usedBy||value.expiresAt.toMillis()<=Date.now())throw Error('That beta code is invalid, expired, or already used. Ask your teacher for a new code.');tx.update(source,{usedBy:uid});tx.set(claim,{codeHash:hash,enabled:true,claimedAt:now()});});
 }
 

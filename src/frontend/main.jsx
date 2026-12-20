@@ -12,7 +12,7 @@ import StudyPages from './study/StudyPages.jsx';
 import SignIn from './study/SignIn.jsx';
 import StudySpace from './study/StudySpace.jsx';
 import MembershipPage from './study/MembershipPage.jsx';
-import {MembershipProvider} from './membership.jsx';
+import {MembershipProvider,UpgradeButton} from './membership.jsx';
 import MembershipGate from './MembershipGate.jsx';
 import {enterOnboarding} from './navigation.js';
 import './frontend.css';
@@ -20,6 +20,7 @@ class Boundary extends React.Component{state={error:null};static getDerivedState
 const path=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
 if(!showMobileNotice()&&!enterOnboarding()){
  document.body.classList.add('question-bank-page');
- const Page=path==='/billing'?<MembershipPage/>:path==='/question-bank'?<QuestionBank/>:['/tests','/daily-challenge'].includes(path)?<StudyPages page={path}/>:['/sign-in','/signin','/login','/choose-access'].includes(path)?<SignIn/>:<StudySpace/>;
- createRoot(document.getElementById('root')).render(<Boundary><MembershipProvider><MembershipGate required={!['/billing','/sign-in','/signin','/login','/choose-access'].includes(path)}>{Page}</MembershipGate></MembershipProvider></Boundary>);
+ const noGate=['/billing','/sign-in','/signin','/login','/choose-access'].includes(path);
+ const Page=path==='/billing'?<MembershipPage/>:path==='/question-bank'?<QuestionBank/>:['/tests','/daily-challenge'].includes(path)?<StudyPages page={path}/>:noGate?<SignIn/>:<StudySpace/>;
+ createRoot(document.getElementById('root')).render(<Boundary><MembershipProvider><MembershipGate required={!noGate}>{Page}</MembershipGate>{path!=='/billing'&&!noGate&&<UpgradeButton/>}</MembershipProvider></Boundary>);
 }

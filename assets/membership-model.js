@@ -1,5 +1,9 @@
 import {metadata} from './bank-model.js';
 export const MEMBERSHIP={amount:1099,currency:'usd',interval:'month',label:'$10.99',betaTests:[4,5,6,7,8,9],betaQuestionsPerSkill:20};
+// One shared code lets any signed-in Google user claim the limited beta access.
+export const SHARED_BETA_CODE='SAT2027';
+export const SHARED_BETA_HASH='4a2f8b3e5675660b0c58f685fc082e4f5015e12148451695a2719850beaa9f97';
+export const isSharedBetaCode=value=>String(value||'').toUpperCase().replace(/[\s-]/g,'')===SHARED_BETA_CODE;
 export const betaTestAllowed=id=>MEMBERSHIP.betaTests.includes(Number(id));
 // The same fixed questions are returned on every request; refreshes cannot expand beta access.
 export function betaQuestions(questions,fixedIds=[]){
