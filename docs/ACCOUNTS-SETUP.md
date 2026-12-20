@@ -1,10 +1,10 @@
 # Turn on Friprep accounts and classrooms
 
-The website code uses the existing Firebase project `broyourefriedbro`. It does not use Cloud Functions, a service account, or billing-only features. Firebase's normal free-plan quotas still apply.
+The website code uses the Firebase project `friprep`. It does not use Cloud Functions, a service account, or billing-only features. Firebase's normal free-plan quotas still apply.
 
 ## One-time Firebase setup
 
-1. Sign into [Firebase Console](https://console.firebase.google.com/project/broyourefriedbro/overview) with the account that owns this project.
+1. Sign into [Firebase Console](https://console.firebase.google.com/project/friprep/overview) with the account that owns this project.
 2. Open **Build → Authentication → Sign-in method** and ensure **Google** is enabled.
 3. In **Authentication → Settings → Authorized domains**, add your live hostname (for example `byfbsat.vercel.app`). For local testing add `127.0.0.1` and `localhost` if they are not listed.
 4. Open **Build → Firestore Database → Rules**. Replace the editor contents with this repository's complete `firestore.rules`, then **Publish**. This file includes the existing daily-challenge rules as well as the new account rules. Never select test mode or replace it with `allow read, write: if true`.
@@ -61,18 +61,22 @@ Publish the latest **complete** Firestore rules before manually deploying `main`
 
 Submitting either assignment mode opens a results screen with the final percentage, counts, a filterable question review, and source explanations with math formatting. Unanswered questions with valid keys count toward the denominator. Missing or image-only keys are labeled not scored and excluded. Historical capture-time wrong-choice feedback is omitted. Results read the acknowledged saved answers; teacher grades remain teacher-controlled. Opening an already submitted assignment returns to this review automatically. No extra Firestore rules are needed for this results feature.
 
-## Rename Firebase branding without migrating student data
+## Current project and future branding
 
-The project ID `broyourefriedbro` cannot be changed after Firebase provisions its resources. Renaming the project in **Project settings → General → Project name** changes its console label, not the default login domain or database identifiers. Keep the current `projectId`, `appId`, and storage settings to preserve this project's users and data.
+Friprep uses the Firebase project **friprep**, with `friprep.firebaseapp.com` as its Google sign-in domain. The web app configuration is shared by account sign-in, the daily challenge, guest tests, and study calls. `.firebaserc` selects this project for Firebase CLI commands. The daily-pool initializer reads its project ID from that same web configuration, so it cannot silently seed the retired project.
 
-To replace the visible `broyourefriedbro.firebaseapp.com` login address:
+This switch starts fresh: student accounts, classrooms, assignments, grades, guest links, and shared results from the old project are not migrated. The old project is left untouched. The published question bank and practice-test questions are repository content and remain available.
+
+To initialize this project's hard-English daily pool, run `node scripts/seed-daily-pool.cjs` after logging into an account with access. Use `FIREBASE_ACCOUNT=you@example.com` to select a particular existing CLI account. The initializer refuses to replace an existing pool with a different sequence.
+
+The Firebase project ID cannot be renamed after provisioning. The console label can be changed in **Project settings → General → Project name**. A custom sign-in domain can be added later without migrating the project's accounts or database:
 
 1. Choose an authentication subdomain of a domain you own, such as `auth.yourdomain.com`.
-2. Connect it in **Firebase Hosting → Add custom domain**, follow its DNS ownership checks, and wait for the SSL certificate to be ready. The main website can remain on Vercel.
-3. Add the subdomain in **Authentication → Settings → Authorized domains**.
-4. In **Google Cloud → Google Auth Platform → Clients**, open the OAuth web client used by Firebase and add `https://auth.yourdomain.com/__/auth/handler` to its authorized redirect URIs.
-5. After the domain is ready, change only `authDomain` in `assets/firebase-config.js` to `auth.yourdomain.com`, then build and manually redeploy Vercel. Verify Google sign-in before removing any existing redirect URI.
+2. Connect it in **Firebase Hosting → Add custom domain**, complete its DNS ownership checks, and wait for HTTPS to be ready. The main website can remain on Vercel.
+3. Add it in **Authentication → Settings → Authorized domains**.
+4. In **Google Cloud → Google Auth Platform → Clients**, open the Firebase OAuth web client and add `https://auth.yourdomain.com/__/auth/handler` to its authorized redirect URIs.
+5. Change only `authDomain` in `assets/firebase-config.js`, then manually redeploy Vercel. Keep `projectId`, `appId`, and the other project settings unchanged.
 
-The public OAuth app name can also be set to **Friprep** in **Google Auth Platform → Branding**. For an external app in production, Google requires branding verification before showing the name/logo to all users. That name does not rename the Firebase project ID or its default domain. See [Google OAuth branding](https://support.google.com/cloud/answer/15549049).
+The public OAuth app name can be set to **Friprep** in **Google Auth Platform → Branding**. For an external app in production, Google requires branding verification before displaying the name/logo to all users. See [Google OAuth branding](https://support.google.com/cloud/answer/15549049).
 
 Official references: [Firebase project identifiers](https://firebase.google.com/docs/projects/learn-more#project-identifiers), [custom Google sign-in domains](https://firebase.google.com/docs/auth/web/google-signin#customizing-the-redirect-domain-for-google-sign-in).

@@ -1,9 +1,9 @@
 // Public Firebase web settings. No service account or secret belongs here.
 export const firebaseConfig = {
-  apiKey: "AIzaSyBS4jFIlG3T8suX9HgAi4Leev6_vf8EZJc",
-  authDomain: "broyourefriedbro.firebaseapp.com",
-  projectId: "broyourefriedbro",
-  storageBucket: "broyourefriedbro.firebasestorage.app",
-  messagingSenderId: "403421344369",
-  appId: "1:403421344369:web:1de1175eff252e43df61d0"
+  apiKey: "AIzaSyCOLDrb21oS9TSKpfsipKdAC3wpNzrJLbA",
+  authDomain: "friprep.firebaseapp.com",
+  projectId: "friprep",
+  storageBucket: "friprep.firebasestorage.app",
+  messagingSenderId: "747343379114",
+  appId: "1:747343379114:web:2ce7ab6154ee1f30f0aed3"
 };
