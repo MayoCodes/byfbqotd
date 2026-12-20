@@ -140,3 +140,17 @@ svg.brand-symbol{display:block;width:30px;height:30px;flex-shrink:0}
 .hold-fill{transition:none}
 .chapter-transition{animation-duration:.45s}
 @media(prefers-reduced-motion:reduce){.hold-fill{transition:none}}
+
+/* Soft text-local scrims keep the small copy readable as petals move behind it. */
+.sat-interface .story-eyebrow,.sat-interface .story-note{position:relative;isolation:isolate;opacity:1;color:#123b28;text-shadow:0 1px 0 #fffef6}
+.sat-interface .story-eyebrow{font-size:12px;font-weight:600;line-height:1.7;letter-spacing:.11em}
+.sat-interface .story-note{font-size:17px;line-height:1.7;font-weight:500;max-width:520px}
+.story-eyebrow:before,.story-note:before{content:'';position:absolute;inset:-7px -14px;z-index:-1;background:#f6faeff5;filter:blur(8px);pointer-events:none}
+.sat-interface.on-dark .story-eyebrow,.sat-interface.on-dark .story-note{color:#fffdf0;text-shadow:0 1px 2px #06170f}
+.on-dark .story-eyebrow:before,.on-dark .story-note:before{background:#091e17f5}
+
+.sat-interface.in-story .scroll-prompt{font-size:11px;line-height:1.6;font-weight:600;isolation:isolate}
+.sat-interface.in-story .scroll-prompt:before,.sat-interface.in-story .chapter-nav:before{content:'';position:absolute;inset:-5px -12px;z-index:-1;background:#f6faefe8;filter:blur(9px);pointer-events:none}
+.sat-interface.in-story .chapter-nav{isolation:isolate}
+.sat-interface.in-story .chapter-nav button{font-size:11px;opacity:1}
+.sat-interface.on-dark .scroll-prompt:before,.sat-interface.on-dark .chapter-nav:before{background:#091e17e8}

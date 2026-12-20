@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import ScoreDrawing from './ScoreDrawing.jsx';
 import {LogoLink} from './LogoLink.jsx';
-import { chapters, chapterLabels, storyBeat, daysRemaining } from '../story.js';
+import { chapters, chapterLabels, storyBeat, stableStoryBeat, daysRemaining } from '../story.js';
 import { friprepStarPath } from '../brand.js';
 
 function StoryBeat({ beat, state }) {
@@ -24,8 +24,15 @@ function StoryBeat({ beat, state }) {
 }
 
 function StoryCopy({ state }) {
-  const root = useRef(), next = storyBeat(state.stage, state.progress, state.goal);
+  const root = useRef();
+  const [next, setNext] = useState(() => storyBeat(state.stage, state.progress, state.goal));
   const [beat, setBeat] = useState(next);
+  useEffect(() => {
+    setNext(previous => {
+      const candidate = stableStoryBeat(state.stage, state.progress, state.goal, previous.id);
+      return candidate.id === previous.id ? previous : candidate;
+    });
+  }, [state.stage, state.progress, state.goal]);
   useEffect(() => {
     if (next.id === beat.id) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

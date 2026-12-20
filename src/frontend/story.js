@@ -23,3 +23,14 @@ export function storyBeat(stage, progress, score) {
   }
   return { id: 'friprep', eyebrow: 'FRIPREP', lines: ['Start with', 'Friprep.'], note: `${goal} is the goal. Start studying today.`, align: 'left' };
 }
+
+// Small trackpad reversals near a phrase boundary should not repeatedly swap it.
+export function stableStoryBeat(stage, progress, score, previousId) {
+  const next = storyBeat(stage, progress, score);
+  if (stage !== 4) return next;
+  if (previousId === 'catch-up' && next.id === 'commitment' && progress < .68) return storyBeat(4, .5, score);
+  if (previousId === 'commitment' && next.id !== 'commitment' && progress > .60) return storyBeat(4, .8, score);
+  if (previousId === 'bullshit' && next.id === 'catch-up' && progress < .33) return storyBeat(4, 0, score);
+  if (previousId === 'catch-up' && next.id === 'bullshit' && progress > .27) return storyBeat(4, .5, score);
+  return next;
+}

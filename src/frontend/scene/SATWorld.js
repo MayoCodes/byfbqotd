@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createHands } from './Hands.js';
 import { range } from './gesture.js';
 import { handTimeline } from './ScrollPacer.js';
+import { realitySceneBlend } from './HoldMotion.js';
 import { ReferenceFlow } from './ReferenceFlow.js';
 
 const vertex = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -11,6 +12,7 @@ export class SATWorld {
     this.renderer = renderer; this.assets = assets; this.camera = camera; this.stage = 0; this.score = 1500;
     this.scene = new THREE.Scene(); this.groups = new Map();
     this.position = new THREE.Vector3(); this.rotation = new THREE.Quaternion();
+    this.smoothedPosition = new THREE.Vector3(); this.smoothedRotation = new THREE.Quaternion();
     this.focus = new THREE.Vector3(); this.focusTip = new THREE.Vector3(); this.focusDelta = new THREE.Vector3();
     this.right = new THREE.Vector3(); this.up = new THREE.Vector3();
     this.target = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType });
@@ -50,8 +52,9 @@ export class SATWorld {
   }
   update(progress, now, dt, pointer, hold = 0, finish = 0, travel = 0, travelling = false) {
     const shatterEntry = this.stage === 4 && now - this.entryTime < .45;
-    const id = this.stage < 4 || shatterEntry ? 1 : this.stage === 4 && progress < .5 ? 2 : 0;
-    this.groups.forEach((g, key) => { g.group.visible = key === id; g.setOpacity(1); });
+    const blend = this.stage === 4 ? realitySceneBlend(progress) : 0;
+    const id = this.stage < 4 || shatterEntry ? 1 : this.stage === 4 && blend < 1 ? 2 : 0;
+    this.groups.forEach((g, key) => { g.group.visible = key === id; g.setOpacity(this.stage === 4 ? 1 - blend : 1); });
     const model = this.groups.get(id);
     if (!model) this.handPose = null;
     if (model) {
@@ -67,9 +70,13 @@ export class SATWorld {
           this.position.addScaledVector(this.right, this.focusDelta.dot(this.right) * focusAmount);
           this.position.addScaledVector(this.up, this.focusDelta.dot(this.up) * focusAmount);
         }
-        if (this.lastStage !== this.stage) { this.camera.position.copy(this.position); this.camera.quaternion.copy(this.rotation); }
-        const alpha = 1 - Math.exp(-8 * dt); this.camera.position.lerp(this.position, alpha); this.camera.quaternion.slerp(this.rotation, alpha);
+        if (this.lastStage !== this.stage) { this.smoothedPosition.copy(this.position); this.smoothedRotation.copy(this.rotation); }
+        const alpha = 1 - Math.exp(-8 * dt); this.smoothedPosition.lerp(this.position, alpha); this.smoothedRotation.slerp(this.rotation, alpha);
+        this.camera.position.copy(this.smoothedPosition); this.camera.quaternion.copy(this.smoothedRotation);
         this.camera.position.x += pointer.x * .00035; this.camera.position.y += pointer.y * .00035;
+        if (this.stage === 4) {
+          this.flow.handCameraPosition.copy(this.camera.position); this.flow.handCameraRotation.copy(this.camera.quaternion);
+        }
       }
     }
     this.flow.update(this.stage, progress, hold, now, dt, this.iconAnchor, pointer, travel, travelling);

@@ -28,7 +28,7 @@ export function createHands(gltfs, humanAtlas, matcap, second = false) {
       uniforms.frameA.value.set(...tile(i)); uniforms.frameB.value.set(...tile(i + 1));
       uniforms.blend.value = THREE.MathUtils.clamp((frame - frames[i]) / (frames[i + 1] - frames[i]), 0, 1);
     },
-    setOpacity(opacity) { green.opacity = opacity; human.opacity = opacity; },
+    setOpacity(opacity) { green.opacity = opacity; human.opacity = opacity; green.depthWrite = opacity >= .999; human.depthWrite = opacity >= .999; },
     dispose() { models.forEach(m => m.dispose()); green.dispose(); human.dispose(); alpha.dispose(); },
   };
 }

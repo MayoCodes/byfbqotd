@@ -17,16 +17,20 @@ export function wheelPixels(event, viewportHeight) {
 export class ScrollPacer {
   constructor({ reducedMotion = false } = {}) { this.reducedMotion = reducedMotion; this.reset(1, 0); }
   reset(stage, now) {
-    this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0; this.velocity = 0;
+    this.stage = stage; this.readingUntil = 0; this.readingIntent = 0; this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0; this.velocity = 0;
     this.pending = 0; this.energy = 0; this.lastInput = -Infinity; this.lastDirection = 0;
     this.lastFrame = now; this.dwellUntil = now + (this.reducedMotion ? 0 : 180);
     this.pendingUntil = 0; this.from = 0;
   }
   input(delta, now) {
     if (!Number.isFinite(delta) || !delta || this.stops.length < 2) return;
-    const direction = Math.sign(delta), reversed = this.lastDirection && direction !== this.lastDirection;
+    const direction = Math.sign(delta), reversed = this.lastDirection && direction !== this.lastDirection, freshGesture = now - this.lastInput > 220;
     if (now - this.lastInput > 200 || reversed) this.energy = 0;
     this.lastInput = now; this.lastDirection = direction;
+    if (this.stage === 4 && this.target === .82 && direction > 0 && now < this.readingUntil) {
+      if (freshGesture) this.readingIntent = 1;
+      this.pending = 0; this.energy = 0; return;
+    }
     this.energy += Math.abs(delta);
     if (this.energy < 16) return;
     this.energy = 0;
@@ -41,12 +45,17 @@ export class ScrollPacer {
     if (destination === undefined) return;
     if (!this.moving) this.lastFrame = now;
     this.from = this.position; this.target = destination;
+    this.readingUntil = this.stage === 4 && destination === .82 ? Infinity : 0; this.readingIntent = 0;
     this.dwellUntil = now + (this.reducedMotion ? 100 : 680);
     // Preserve velocity when retargeting. Restarting an easing curve here was
     // responsible for the old stop/start feel on trackpads.
   }
   update(now) {
     const dt = clamp((now - this.lastFrame) / 1000, 0, .064); this.lastFrame = now;
+    if (this.readingUntil === Infinity && Math.abs(this.position - this.target) < .012) {
+      this.readingUntil = now + 850; this.pending = 0;
+    }
+    if (this.readingIntent && Number.isFinite(this.readingUntil) && now >= this.readingUntil) this.move(1, now);
     if (this.pending && now > this.pendingUntil) this.pending = 0;
     const distance = Math.abs(this.target - this.position);
     const nearBeat = distance < Math.max(.035, Math.abs(this.target - this.from) * .2);
@@ -58,7 +67,7 @@ export class ScrollPacer {
     if (Math.abs(this.position - this.target) < .0006 && Math.abs(this.velocity) < .003) { this.position = this.target; this.velocity = 0; }
     return this.position;
   }
-  pause(now) { this.lastFrame = now; this.pending = 0; this.energy = 0; }
+  pause(now) { this.lastFrame = now; this.pending = 0; this.readingIntent = 0; this.energy = 0; }
   get moving() { return Math.abs(this.target - this.position) > .0005 || Math.abs(this.velocity) > .002; }
 }
 

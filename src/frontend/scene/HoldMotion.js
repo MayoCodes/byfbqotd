@@ -31,3 +31,5 @@ export function tunnelPose(progress) {
     rotationZ: Math.PI / 2 * (smooth(p / .35) + turn),
   };
 }
+
+export const realitySceneBlend = progress => smooth((progress - .46) / .12);

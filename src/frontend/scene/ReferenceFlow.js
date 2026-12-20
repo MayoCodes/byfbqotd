@@ -5,7 +5,7 @@ import { CloudField } from './CloudField.js';
 import { clamp, range } from './gesture.js';
 import crops from './restoration.json';
 import { referenceSceneProgress } from './ScrollPacer.js';
-import { commitmentMotion, tunnelPose } from './HoldMotion.js';
+import { commitmentMotion, tunnelPose, realitySceneBlend } from './HoldMotion.js';
 import tunnelPatches from './tunnel-shader-patches.json';
 import { createStarTunnelGeometry } from './StarTunnelGeometry.js';
 
@@ -13,7 +13,12 @@ export class ReferenceFlow {
   constructor(renderer, assets, camera, scene) {
     this.renderer = renderer; this.assets = assets; this.camera = camera; this.scene = scene;
     this.screenCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.background = new THREE.Scene(); this.white = new THREE.Color(0xffffff); this.background.background = this.white;
+    this.background = new THREE.Scene();
+    this.backgroundFade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthWrite:false,depthTest:false}));
+    this.background.add(this.backgroundFade);
+    this.handCameraPosition = new THREE.Vector3(); this.handCameraRotation = new THREE.Quaternion();
+    this.tunnelCameraPosition = new THREE.Vector3(); this.tunnelCameraEuler = new THREE.Euler(); this.tunnelCameraRotation = new THREE.Quaternion();
+    this.white = new THREE.Color(0xffffff); this.background.background = this.white;
     this.video = document.createElement('video'); this.video.muted = true; this.video.loop = true; this.video.playsInline = true;
     this.video.src = `/assets/onboarding/videos/stage2_background_video-${matchMedia('(pointer:coarse)').matches ? 'mobile' : 'desktop'}.mp4`;
     this.videoTexture = new THREE.VideoTexture(this.video); this.videoTexture.colorSpace = THREE.SRGBColorSpace;
@@ -88,6 +93,7 @@ export class ReferenceFlow {
   }
   enter(stage) {
     this.stage = stage; this.entry = performance.now() / 1000;
+    this.backgroundFade.visible = stage === 4; this.backgroundFade.material.opacity = 0;
     this.first.visible = stage < 4; this.tunnel.visible = false; this.paper.visible = false; this.glow.visible = false;
     this.tunnel.rotation.z = 0;
     for (const { mesh, base } of this.tunnelSpinMeshes) mesh.quaternion.copy(base);
@@ -100,10 +106,13 @@ export class ReferenceFlow {
     if (stage < 4) this.first.update(referenceSceneProgress(stage, p), now, dt, hand, pointer);
     else this.first.visible = false;
     if (stage === 4) {
-      const elapsed = now - this.entry, tunnelP = range(p, .5, .96);
+      const elapsed = now - this.entry, tunnelP = range(p, .5, .96), blend = realitySceneBlend(p);
+      this.backgroundFade.material.opacity = blend;
+      this.tunnelMaterial.opacity = blend; this.firstTunnelMaterial.opacity = blend; this.glow.material.opacity = blend;
+      this.tunnelMaterial.depthWrite = blend >= .999; this.firstTunnelMaterial.depthWrite = blend >= .999;
       this.shatterOpacity = elapsed < 3 ? 1 - range(elapsed, 2.7, 3) : 0;
       const gate = clamp((elapsed / 3 - .15) / .85); this.glassModel.scrub(Math.min(1, gate * 1.2));
-      this.tunnel.visible = p >= .5; this.glow.visible = p >= .5; this.paper.visible = p > .35 && p < .9;
+      this.tunnel.visible = blend > 0; this.glow.visible = blend > 0; this.paper.visible = p > .35 && p < .9;
       this.papers.forEach(({ mesh, phase }, i) => {
         const a = phase + now * .12;
         const local = this.paperPosition.set(Math.cos(a) * .42, Math.sin(a) * .25, -1 - i * .05).applyQuaternion(this.camera.quaternion).add(this.camera.position);
@@ -111,13 +120,15 @@ export class ReferenceFlow {
         mesh.material.opacity = range(p, .35, .48) * (1 - range(p, .72, .9));
         mesh.scale.setScalar(1 - range(p, .75, .9) * .8);
       });
-      if (p >= .5) {
+      if (blend > 0) {
         const charge = commitmentMotion(hold, travel, travelling, this.reducedMotion);
         this.camera.far = 140; this.camera.updateProjectionMatrix();
         const pose = tunnelPose(tunnelP);
-        this.camera.position.set(0, 0, pose.z + charge.cameraOffset);
-        this.camera.rotation.set(pose.rotationX, 0, pose.rotationZ);
-        this.tunnel.position.z = 27 + range(tunnelP, .35, 1) * 90 * .75;
+        this.tunnelCameraPosition.set(0, 0, pose.z + charge.cameraOffset);
+        this.tunnelCameraRotation.setFromEuler(this.tunnelCameraEuler.set(pose.rotationX, 0, pose.rotationZ));
+        this.camera.position.copy(this.handCameraPosition).lerp(this.tunnelCameraPosition, blend);
+        this.camera.quaternion.copy(this.handCameraRotation).slerp(this.tunnelCameraRotation, blend);
+        this.tunnel.position.z = 27 + Math.max(0, pose.z - 2) * .75;
         if (charge.spinRate) {
           this.spinDelta.setFromAxisAngle(this.spinAxis, charge.spinRate * dt);
           for (const { mesh } of this.tunnelSpinMeshes) mesh.quaternion.premultiply(this.spinDelta);
@@ -148,7 +159,7 @@ export class ReferenceFlow {
   renderBackground() {
     if (this.stage < 4) this.first.renderBackground(this.renderer);
     else {
-      this.background.background = this.stage === 5 ? this.white : this.tunnel.visible ? this.fogColor : this.videoTexture;
+      this.background.background = this.stage === 5 ? this.white : this.videoTexture;
       this.renderer.render(this.background, this.screenCamera);
     }
   }
@@ -158,6 +169,7 @@ export class ReferenceFlow {
   }
   resize(w, h) { this.glassTarget?.setSize(Math.floor(w / 2), Math.floor(h / 2)); }
   dispose() {
+    this.backgroundFade.geometry.dispose(); this.backgroundFade.material.dispose();
     this.video.pause(); this.videoTexture.dispose(); this.clouds.dispose(); this.glassModel.dispose(); this.glassTarget.dispose();
     this.map.geometry.dispose(); this.map.material.dispose(); this.ring.geometry.dispose(); this.ring.material.dispose();
     this.papers.forEach(({ mesh }) => { mesh.geometry.dispose(); mesh.material.map.dispose(); mesh.material.dispose(); });
