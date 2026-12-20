@@ -134,3 +134,9 @@ svg.brand-symbol{display:block;width:30px;height:30px;flex-shrink:0}
 .in-onboarding .onboarding-restart:hover,.on-dark .onboarding-restart:hover{background:#ffffff26;border-color:#ffffff8a}
 .in-onboarding .onboarding-restart img,.on-dark .onboarding-restart img{filter:invert(1)}
 .onboarding-restart:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+
+/* The render loop already eases progress; avoid a second delayed progress tween. */
+.story-progress>span{transition:none}
+.hold-fill{transition:none}
+.chapter-transition{animation-duration:.45s}
+@media(prefers-reduced-motion:reduce){.hold-fill{transition:none}}

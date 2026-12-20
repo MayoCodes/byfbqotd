@@ -5,7 +5,7 @@ import { Frost } from './Frost.js';
 import { SATWorld } from './SATWorld.js';
 import { clamp } from './gesture.js';
 import { normalizeScore, validScore } from '../score.js';
-import { ScrollPacer, holdSeconds } from './ScrollPacer.js';
+import { ScrollPacer, holdSeconds, wheelPixels } from './ScrollPacer.js';
 
 const lengths = [0, 3.8, 4, 3.8, 4, 1];
 const tones = ['loader', 'light', 'light', 'light', 'dark', 'light'];
@@ -23,7 +23,7 @@ void main(){float n=length((vec2(vUv.x,1.-vUv.y)-vec2(.5,1.3))/vec2(1.267,1.434)
 export class Experience {
   constructor(canvas, onState) {
     this.canvas = canvas; this.onState = onState; this.events = [];
-    this.phase = 'loading'; this.stage = 0; this.pointer = new THREE.Vector2(); this.points = []; this.pressed = false;
+    this.phase = 'loading'; this.stage = 0; this.pointer = new THREE.Vector2(); this.points = []; this.pressed = false; this.handTarget = new THREE.Vector3();
     try { this.goal = normalizeScore(sessionStorage.getItem('friprep:goal')); } catch { this.goal = 1500; }
     this.progress = 0; this.target = 0; this.scroll = 0; this.hold = 0; this.gestureFinish = 0; this.commitTravel = 0; this.holding = false; this.enabledAudio = true;
     this.committed = false;
@@ -99,7 +99,7 @@ export class Experience {
     on(window, 'wheel', e => {
       if (e.target.closest?.('input,textarea,[role="dialog"],.score-form')) return;
       e.preventDefault(); this.armAudio();
-      this.input(clamp(e.deltaY, -500, 500) * 1.8);
+      this.input(wheelPixels(e, innerHeight));
     }, { passive: false });
     on(window, 'keydown', e => {
       if (/INPUT|TEXTAREA|BUTTON|A/.test(e.target.tagName)) return;
@@ -110,7 +110,7 @@ export class Experience {
     on(window, 'resize', () => this.resize());
     on(window, 'pagehide', () => this.save());
     on(document, 'visibilitychange', () => {
-      if (document.hidden) { this.stopHold(); this.save(); this.audio.forEach(a => a.pause()); }
+      if (document.hidden) { this.stopHold(); this.pacer.pause(performance.now()); this.save(); this.audio.forEach(a => a.pause()); }
       else if (this.enabledAudio && this.phase === 'active') this.playAmbient();
     });
   }
@@ -190,13 +190,14 @@ export class Experience {
   }
   tick(now) {
     if (this.disposed) return;
+    if (document.hidden) { this.time = now; this.pacer.pause(now); this.frame = requestAnimationFrame(this.tick); return; }
     const elapsed = Math.min(.15, (now - this.time) / 1000), dt = Math.min(.05, elapsed); this.time = now;
     this.renderer.setRenderTarget(this.sceneTarget); this.renderer.clear();
     if (['loading', 'primed', 'ready', 'reveal'].includes(this.phase)) {
       this.renderer.render(this.bgScene, this.bgCamera);
       if (this.loaderHand) {
-        const target = new THREE.Vector3(this.pointer.x, this.pointer.y, .5).unproject(this.camera).sub(this.camera.position).normalize().multiplyScalar(2).add(this.camera.position);
-        this.handPos.lerp(target, .2); this.loaderHand.position.copy(this.handPos); this.loaderHand.position.y += this.handMotion.y;
+        const target = this.handTarget.set(this.pointer.x, this.pointer.y, .5).unproject(this.camera).sub(this.camera.position).normalize().multiplyScalar(2).add(this.camera.position);
+        this.handPos.lerp(target, 1 - Math.exp(-13 * dt)); this.loaderHand.position.copy(this.handPos); this.loaderHand.position.y += this.handMotion.y;
         this.renderer.render(this.scene, this.camera);
       }
       if (this.frost) this.frost.render(this.sceneTarget.texture, this.pointer, this.pressed, dt, this.phase === 'reveal');
@@ -205,6 +206,7 @@ export class Experience {
       this.renderer.setRenderTarget(null); this.renderer.setClearColor(this.stage === 1 || this.stage === 4 ? 0xffffff : 0x203b30, 1); this.renderer.clear();
       if (this.phase === 'active') {
         if (!this.menuOpen && !this.holding) this.progress = this.pacer.update(now);
+        else this.pacer.pause(now);
         this.scroll = this.progress * this.stageLength();
         if (this.holding) { this.hold = clamp(this.hold + elapsed / holdSeconds(this.stage)); if (this.hold >= 1) this.advance(); }
         else this.hold = Math.max(0, this.hold - dt * 2);
@@ -212,6 +214,9 @@ export class Experience {
       }
       this.world.update(this.progress, now / 1000, dt, this.pointer, this.hold, this.gestureFinish, this.commitTravel, this.phase === 'commit-travel'); this.world.render();
     }
+    // Lightweight compositor writes follow every rendered frame; copy updates do not.
+    if (this.progressBar) this.progressBar.style.transform = `scaleX(${this.stage === 5 ? 1 : (this.stage - 1 + this.progress) / 5})`;
+    if (this.holdRing) this.holdRing.style.strokeDashoffset = 289 * (1 - this.hold);
     if (now - this.lastNotify > 70) { this.notify(); this.lastNotify = now; }
     this.frame = requestAnimationFrame(this.tick);
   }

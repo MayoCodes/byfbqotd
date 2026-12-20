@@ -5,50 +5,61 @@ const stops = {
   4: [0, .46, .82, 1],
   5: [0],
 };
-// Zero velocity and acceleration at both ends avoids the old mid-glide kick.
-const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-// Input supplies intent; short guided glides and reading pauses supply pacing.
-// Repeated wheel events cannot queue more than one further story beat.
+export function wheelPixels(event, viewportHeight) {
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportHeight : 1;
+  return clamp(event.deltaY * unit, -600, 600);
+}
+
+// A gesture starts a guided beat. Continued scrolling blends into the next one;
+// letting go finishes only the requested beat, rather than autoplaying the story.
 export class ScrollPacer {
   constructor({ reducedMotion = false } = {}) { this.reducedMotion = reducedMotion; this.reset(1, 0); }
   reset(stage, now) {
-    this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0; this.motion = null;
-    this.pending = 0; this.energy = 0; this.lastInput = -Infinity; this.lastIntent = -Infinity; this.lastDirection = 0; this.intentDirection = 0;
-    this.dwellUntil = now + 300;
+    this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0; this.velocity = 0;
+    this.pending = 0; this.energy = 0; this.lastInput = -Infinity; this.lastDirection = 0;
+    this.lastFrame = now; this.dwellUntil = now + (this.reducedMotion ? 0 : 180);
+    this.pendingUntil = 0; this.from = 0;
   }
   input(delta, now) {
-    if (!delta || this.stops.length < 2) return;
-    const direction = Math.sign(delta);
-    if (now - this.lastInput > 240 || direction !== this.lastDirection) this.energy = 0;
-    this.lastInput = now; this.energy += Math.abs(delta);
-    const reversed = this.intentDirection && direction !== this.intentDirection;
-    this.lastDirection = direction;
-    if (this.energy < 24 || (!reversed && now - this.lastIntent < 800)) return;
-    this.energy = 0; this.lastIntent = now; this.intentDirection = direction;
-    if (reversed) {
-      this.pending = 0; this.move(direction, now); return;
-    }
-    this.pending = direction;
-    if (!this.motion && now >= this.dwellUntil) this.consume(now);
+    if (!Number.isFinite(delta) || !delta || this.stops.length < 2) return;
+    const direction = Math.sign(delta), reversed = this.lastDirection && direction !== this.lastDirection;
+    if (now - this.lastInput > 200 || reversed) this.energy = 0;
+    this.lastInput = now; this.lastDirection = direction;
+    this.energy += Math.abs(delta);
+    if (this.energy < 16) return;
+    this.energy = 0;
+    this.pending = direction; this.pendingUntil = now + 950;
+    if (reversed) { this.pending = 0; this.move(direction, now, true); }
+    else if (!this.moving && now >= this.dwellUntil) this.consume(now);
   }
   consume(now) { const direction = this.pending; this.pending = 0; if (direction) this.move(direction, now); }
-  move(direction, now) {
-    const destination = direction > 0 ? this.stops.find(p => p > this.position + .015) : [...this.stops].reverse().find(p => p < this.position - .015);
-    if (destination === undefined) { this.target = this.position; return; }
-    const distance = Math.abs(destination - this.position);
-    this.target = destination;
-    this.motion = { from: this.position, to: destination, start: now, duration: this.reducedMotion ? 140 : Math.max(1100, Math.min(1950, 950 + distance * 1800)) };
+  move(direction, now, reversed = false) {
+    const base = reversed ? this.position : this.target;
+    const destination = direction > 0 ? this.stops.find(p => p > base + .001) : [...this.stops].reverse().find(p => p < base - .001);
+    if (destination === undefined) return;
+    if (!this.moving) this.lastFrame = now;
+    this.from = this.position; this.target = destination;
+    this.dwellUntil = now + (this.reducedMotion ? 100 : 680);
+    // Preserve velocity when retargeting. Restarting an easing curve here was
+    // responsible for the old stop/start feel on trackpads.
   }
   update(now) {
-    if (this.motion) {
-      const m = this.motion, t = Math.min(1, Math.max(0, (now - m.start) / m.duration));
-      this.position = m.from + (m.to - m.from) * ease(t);
-      if (t === 1) { this.position = m.to; this.motion = null; this.dwellUntil = now + 850; }
-    } else if (this.pending && now >= this.dwellUntil) this.consume(now);
+    const dt = clamp((now - this.lastFrame) / 1000, 0, .064); this.lastFrame = now;
+    if (this.pending && now > this.pendingUntil) this.pending = 0;
+    const distance = Math.abs(this.target - this.position);
+    const nearBeat = distance < Math.max(.035, Math.abs(this.target - this.from) * .2);
+    if (this.pending && now >= this.dwellUntil && (!this.moving || nearBeat)) this.consume(now);
+    const omega = this.reducedMotion ? 30 : 6;
+    const offset = this.position - this.target, spring = this.velocity + omega * offset, decay = Math.exp(-omega * dt);
+    this.position = clamp(this.target + (offset + spring * dt) * decay, 0, 1);
+    this.velocity = (this.velocity - omega * spring * dt) * decay;
+    if (Math.abs(this.position - this.target) < .0006 && Math.abs(this.velocity) < .003) { this.position = this.target; this.velocity = 0; }
     return this.position;
   }
-  get moving() { return !!this.motion; }
+  pause(now) { this.lastFrame = now; this.pending = 0; this.energy = 0; }
+  get moving() { return Math.abs(this.target - this.position) > .0005 || Math.abs(this.velocity) > .002; }
 }
 
 // Keep the authored reach moving from the start, then build into the late flip.

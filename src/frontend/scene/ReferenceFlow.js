@@ -5,7 +5,7 @@ import { CloudField } from './CloudField.js';
 import { clamp, range } from './gesture.js';
 import crops from './restoration.json';
 import { referenceSceneProgress } from './ScrollPacer.js';
-import { commitmentMotion } from './HoldMotion.js';
+import { commitmentMotion, tunnelPose } from './HoldMotion.js';
 import tunnelPatches from './tunnel-shader-patches.json';
 import { createStarTunnelGeometry } from './StarTunnelGeometry.js';
 
@@ -15,9 +15,9 @@ export class ReferenceFlow {
     this.screenCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.background = new THREE.Scene(); this.white = new THREE.Color(0xffffff); this.background.background = this.white;
     this.video = document.createElement('video'); this.video.muted = true; this.video.loop = true; this.video.playsInline = true;
-    this.video.src = `/assets/videos/stage2_background_video-${matchMedia('(pointer:coarse)').matches ? 'mobile' : 'desktop'}.mp4`;
+    this.video.src = `/assets/onboarding/videos/stage2_background_video-${matchMedia('(pointer:coarse)').matches ? 'mobile' : 'desktop'}.mp4`;
     this.videoTexture = new THREE.VideoTexture(this.video); this.videoTexture.colorSpace = THREE.SRGBColorSpace;
-    this.fogColor = new THREE.Color(0x000000); this.entry = 0;
+    this.fogColor = new THREE.Color(0x000000); this.entry = 0; this.paperPosition = new THREE.Vector3();
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   async load() {
@@ -106,7 +106,7 @@ export class ReferenceFlow {
       this.tunnel.visible = p >= .5; this.glow.visible = p >= .5; this.paper.visible = p > .35 && p < .9;
       this.papers.forEach(({ mesh, phase }, i) => {
         const a = phase + now * .12;
-        const local = new THREE.Vector3(Math.cos(a) * .42, Math.sin(a) * .25, -1 - i * .05).applyQuaternion(this.camera.quaternion).add(this.camera.position);
+        const local = this.paperPosition.set(Math.cos(a) * .42, Math.sin(a) * .25, -1 - i * .05).applyQuaternion(this.camera.quaternion).add(this.camera.position);
         mesh.position.copy(local); mesh.quaternion.copy(this.camera.quaternion); mesh.rotateZ(Math.sin(a) * .4);
         mesh.material.opacity = range(p, .35, .48) * (1 - range(p, .72, .9));
         mesh.scale.setScalar(1 - range(p, .75, .9) * .8);
@@ -114,9 +114,9 @@ export class ReferenceFlow {
       if (p >= .5) {
         const charge = commitmentMotion(hold, travel, travelling, this.reducedMotion);
         this.camera.far = 140; this.camera.updateProjectionMatrix();
-        const z = tunnelP < .35 ? .19 + range(tunnelP, 0, .35) * 1.81 : 2 + range(tunnelP, .35, 1) * 90;
-        this.camera.position.set(0, 0, z + charge.cameraOffset);
-        this.camera.rotation.set(tunnelP >= .35 ? Math.PI : 0, 0, tunnelP < .35 ? range(tunnelP, 0, .35) * Math.PI / 2 : Math.PI);
+        const pose = tunnelPose(tunnelP);
+        this.camera.position.set(0, 0, pose.z + charge.cameraOffset);
+        this.camera.rotation.set(pose.rotationX, 0, pose.rotationZ);
         this.tunnel.position.z = 27 + range(tunnelP, .35, 1) * 90 * .75;
         if (charge.spinRate) {
           this.spinDelta.setFromAxisAngle(this.spinAxis, charge.spinRate * dt);
@@ -130,7 +130,7 @@ export class ReferenceFlow {
         u.uPulseFreq.value = charge.pulseFrequency; u.uPulseGain.value = charge.pulseGain;
         u.uBandStrength.value = charge.bandStrength; u.uBandOrigin.value = this.tunnel.position.z;
         u.uPlaneGlowZ.value = this.camera.position.z + 7; u.uPlaneGlowStrength.value = charge.glowStrength; u.uPlaneGlowWidth.value = charge.glowWidth;
-        u.uPlaneGlowColor.value.set(0x9db9a5).lerp(new THREE.Color(0xffffff), charge.glowMix);
+        u.uPlaneGlowColor.value.set(0x9db9a5).lerp(this.white, charge.glowMix);
         this.whiteReveal = charge.reveal;
       }
     }

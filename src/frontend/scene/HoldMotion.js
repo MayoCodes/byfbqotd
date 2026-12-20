@@ -18,3 +18,16 @@ export function commitmentMotion(hold, travel = 0, travelling = false, reducedMo
     planeCompensation: travelling ? 0 : h * 1.5,
   };
 }
+
+// Continuous position and rotation through the tunnel entrance, including the
+// old camera-flip boundary. Both position segments meet at the same velocity.
+export function tunnelPose(progress) {
+  const p = clamp(progress), turn = smooth((p - .23) / .24);
+  const t = clamp((p - .35) / .65), slope = (1.81 / .35) * .65 / 90;
+  const travel = (-2 * t * t * t + 3 * t * t) + slope * (t * t * t - 2 * t * t + t);
+  return {
+    z: p < .35 ? .19 + p / .35 * 1.81 : 2 + 90 * travel,
+    rotationX: Math.PI * turn,
+    rotationZ: Math.PI / 2 * (smooth(p / .35) + turn),
+  };
+}

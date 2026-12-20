@@ -27,6 +27,7 @@ export class StageOne {
       mesh.rotation.z = Math.PI / 2; mesh.rotation.y = Math.random() * Math.PI * 2; mesh.scale.setScalar(.1); this.coins.add(mesh);
       return { mesh, radius: 0, target: 0, start: 0, elapsed: .45, angle: i / 8 * Math.PI * 2 };
     });
+    this.pointerTarget = new THREE.Vector2(); this.coinOffset = new THREE.Vector3();
     this.angle = 0; this.previousProgress = 0; this.scrollVelocity = 0;
     this.bgScene = new THREE.Scene(); this.bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.bgMaterial = new THREE.ShaderMaterial({ vertexShader: vertex, depthWrite: false, depthTest: false, uniforms: {
@@ -55,13 +56,13 @@ export class StageOne {
     this.portal.visible = progress < .44;
     const u = this.portal.material.uniforms; u.uBurnProgress.value = range(progress, 0, .43); u.uEmberWidth.value = .001 + u.uBurnProgress.value * .499; u.uTime.value = now;
     this.bgMaterial.uniforms.p.value = progress; this.bgMaterial.uniforms.aspect.value = innerWidth / innerHeight;
-    this.bgMaterial.uniforms.pointer.value.lerp(new THREE.Vector2(-pointer.x, -pointer.y), 1 - Math.exp(-6 * dt));
+    this.bgMaterial.uniforms.pointer.value.lerp(this.pointerTarget.set(-pointer.x, -pointer.y), 1 - Math.exp(-6 * dt));
     this.scrollVelocity += ((progress - this.previousProgress) / Math.max(.001, dt) - this.scrollVelocity) * .1;
     this.previousProgress = progress;
     this.coins.visible = false; this.angle += .5235987756 * Math.max(.3, 1 + Math.abs(this.scrollVelocity) * 3) * dt; this.coins.rotation.set(this.angle, 0, Math.PI / 2);
     if (hand) {
       hand.getWorldPosition(this.coins.position);
-      const t = range(progress, .1, .45); this.coins.position.add(new THREE.Vector3(-.5 + t * .25, .1, -.02 + t * .02));
+      const t = range(progress, .1, .45); this.coins.position.add(this.coinOffset.set(-.5 + t * .25, .1, -.02 + t * .02));
     }
     this.coinStates.forEach((c, i) => {
       const target = Number(progress >= .1 + i * .00625 && progress < .4 + i * .00625);
