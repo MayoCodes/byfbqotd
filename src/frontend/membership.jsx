@@ -2,7 +2,7 @@ import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {useAccount,store} from './account.js';
 const Context=createContext(null);
 export async function membershipRequest(action,{body,method=body?'POST':'GET'}={}){
- const headers={'Content-Type':'application/json'},token=await store.getIdToken();if(token)headers.Authorization='Bearer '+token;
+ const headers={'Content-Type':'application/json'},token=await store.getIdToken(true);if(token)headers.Authorization='Bearer '+token;
  const response=await fetch('/api/billing?action='+action,{method,cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})}),text=await response.text();let value;try{value=JSON.parse(text);}catch{value={error:'Friprep is temporarily unavailable. Please try again in a moment.',code:'server-error'};}
  if(!response.ok){const error=Error(value.error||'Membership could not be checked.');error.code=value.code;throw error;}return value;
 }

@@ -32,7 +32,7 @@ export function startAccount(){return boot??=(async()=>{try{
  }catch(error){emit({loading:false,error:friendlyAccountError(error)});throw error;}})();}
 export async function signIn(){await startAccount();if(!auth)throw Error('Google sign-in is unavailable. Please try again.');const provider=new sdk.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await sdk.signInWithPopup(auth,provider);}
 export const signOut=()=>sdk.signOut(auth);
-export async function getIdToken(){await startAccount();await auth.authStateReady();return auth.currentUser?auth.currentUser.getIdToken():null;}
+export async function getIdToken(force=false){await startAccount();await auth.authStateReady();return auth.currentUser?auth.currentUser.getIdToken(force):null;}
 export async function generateBetaCode(label='Beta access'){
  requireTeacher();const code=newCode(),hash=await codeHash(code);await sdk.setDoc(ref('friprepBetaCodes',hash),{label:label.trim().slice(0,100)||'Beta access',createdBy:state.user.uid,createdAt:now(),expiresAt:sdk.Timestamp.fromMillis(Date.now()+30*86400000),usedBy:null,enabled:true});return code;
 }

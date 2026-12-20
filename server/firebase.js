@@ -6,7 +6,9 @@ const app=(sdk,name,options)=>sdk.getApps().find(a=>a.name===name)||sdk.initiali
 export async function identity(req,{anonymous=false,optional=false}={}){
  const match=String(req.headers?.authorization||'').match(/^Bearer ([A-Za-z0-9._-]{20,20000})$/);
  if(!match){if(optional)return null;throw new ApiError(401,'Sign in with Google to continue.','sign-in-required');}
- let user;try{const sdk=await firebase();user=await sdk.getAuth(app(sdk,'friprep-token-verifier',{})).verifyIdToken(match[1]);}catch{throw new ApiError(401,'Your sign-in expired. Please sign in again.','invalid-token');}
+ let sdk,user;
+ try{sdk=await firebase();}catch(error){console.error('Friprep auth load:',error?.code||error?.name||'load-failed',error?.message||'');throw new ApiError(503,'Sign-in could not be checked. Please try again in a moment.','auth-unavailable');}
+ try{user=await sdk.getAuth(app(sdk,'friprep-token-verifier',{})).verifyIdToken(match[1]);}catch(error){console.error('Friprep token check:',error?.code||error?.name||'verify-failed',error?.message||'');if(['auth/network-request-failed'].includes(error?.code))throw new ApiError(503,'Sign-in could not be checked. Please try again in a moment.','auth-unavailable');throw new ApiError(401,'Your sign-in expired. Please sign in again.','invalid-token');}
  Object.defineProperty(user,'_idToken',{value:match[1],enumerable:false});
  const provider=user.firebase?.sign_in_provider;
  if(anonymous&&provider==='anonymous')return user;
