@@ -1,3 +1,4 @@
+import {showMobileNotice} from './platform-gate.js';
 import {openGuestTest,beginGuestModule,saveGuestModule,finishGuestModule} from './guest-test-store.js';
 import {mountReadingTools,clearReadingTools} from './reading-highlights.js';
 import {practiceResultSummary,renderPracticeScore} from './practice-score.js';
@@ -158,4 +159,4 @@ async function finishGuest(reason){
   document.getElementById('retry-submit').onclick=()=>finish(reason);
  }finally{pendingSubmit=false;}
 }
-void boot();
+if(!showMobileNotice())void boot();

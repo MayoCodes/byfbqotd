@@ -1,3 +1,4 @@
+import {showMobileNotice} from './platform-gate.js';
 import {
   validRoomId, newRoomId, roomFromLocation, callLink, cleanName,
   toPoint, makeStroke, sortStrokes, COLORS, WIDTHS
@@ -8,6 +9,8 @@ import {
 } from './call-store.js';
 import { createMesh, loadIceServers } from './call-media.js';
 
+
+if(!showMobileNotice()){
 const root = document.getElementById('call-root');
 let room = roomFromLocation();
 let name = localStorage.getItem('friprep-call-name') || '';
@@ -461,3 +464,5 @@ window.addEventListener('online', () => { beat(); mesh?.refresh(); });
 
 sizeBoard();
 if (validRoomId(room)) document.getElementById('call-link').value = shareLink;
+
+}

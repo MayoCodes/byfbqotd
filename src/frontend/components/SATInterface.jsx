@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import ScoreDrawing from './ScoreDrawing.jsx';
+import {LogoLink} from './LogoLink.jsx';
 import { chapters, chapterLabels, storyBeat, daysRemaining } from '../story.js';
 import { friprepStarPath } from '../brand.js';
 
@@ -60,9 +61,9 @@ export default function SATInterface({ state, experience, onRestart, onComplete 
   useEffect(() => { if (experience.current) experience.current.menuOpen = menu || start; }, [menu, start, experience]);
   const navigate = n => { experience.current?.navigate(n); setMenu(false); };
   return <section id="ui-container" className={`sat-interface ${active ? 'in-story' : 'in-onboarding'} ${state.theme === 'dark' ? 'on-dark' : ''} ${state.stage === 3 && state.hold > .01 ? 'holding-gesture' : ''} ${state.stage === 5 ? 'reference-map' : ''} ${state.stage === 4 && state.progress > .6 ? 'commitment-scene' : ''} ${state.stage === 4 && state.progress > .94 ? 'commitment-ready' : ''}`} aria-label="Friprep experience controls">
-    <header className="sat-header"><button className="wordmark" onClick={onRestart} aria-label="Friprep, replay from beginning"><svg className="brand-symbol" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d={friprepStarPath()} fill="currentColor" /></svg>friprep<span className="wordmark-period">.</span></button>
+    <header className="sat-header"><LogoLink as="button" className="wordmark" onSingle={()=>{}} onReplay={onRestart} aria-label="Friprep, double-click to replay from beginning"><svg className="brand-symbol" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d={friprepStarPath()} fill="currentColor" /></svg>friprep<span className="wordmark-period">.</span></LogoLink>
       {active ? <nav className="chapter-nav" aria-label="Story chapters">{chapterLabels.map((label, i) => <button key={label} className={state.stage === i + 1 ? 'active' : ''} aria-current={state.stage === i + 1 ? 'step' : undefined} onClick={() => navigate(i + 1)}><i />{label}</button>)}</nav> : <span className="header-note">SAT PREP<br />WITH FRIPREP</span>}
-      <div className="target-badge"><span className="badge-dot" />{state.goal}<span className="target-word">GOAL</span></div>
+      <button className="onboarding-restart" onClick={onRestart} aria-label="Restart animation" title="Restart animation"><img src="/assets/icons/lucide/rotate-ccw.svg" alt="" width="22" height="22"/></button>
     </header>
     {!active && state.phase !== 'reveal' && <ScoreDrawing score={state.goal} ready={state.phase === 'ready'} onScore={n => experience.current?.setGoal(n)} onComplete={n => experience.current?.completeScore(n)} />}
     {!active && state.phase === 'reveal' && <div className="score-confirm"><span className="eyebrow">YOUR SAT GOAL</span><strong>{state.goal}</strong><p>Let's talk about the test.</p></div>}
