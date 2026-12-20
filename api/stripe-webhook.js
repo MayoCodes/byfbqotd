@@ -9,7 +9,7 @@ export function createWebhookHandler({getStripe=stripeClient,getDb=database,serv
  try{
   if(!secret())throw new ApiError(503,'The webhook is not configured.','webhook-not-configured');
   const stripe=getStripe(),body=await rawBody(req);let event;try{event=stripe.webhooks.constructEvent(body,req.headers['stripe-signature'],secret());}catch{throw new ApiError(400,'Invalid Stripe signature.','invalid-signature');}
-  await serviceFor({stripe,db:getDb(),priceId:price(),origin:origin()}).webhook(event);
+  await serviceFor({stripe,db:await getDb(),priceId:price(),origin:origin()}).webhook(event);
   return res.status(200).json({received:true});
  }catch(error){return sendError(res,error);}
 };}

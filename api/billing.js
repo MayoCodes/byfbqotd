@@ -13,7 +13,7 @@ export default async function handler(req,res){
   if(action==='status'){if(req.method!=='GET')throw new ApiError(405,'Use GET.');return res.status(200).json({...await accountAccess(user,config),checkoutReady:billingReady()});}
   requirePost(req);assertSameOrigin(req);
   if(teacher(user))throw new ApiError(400,'Your teacher account already has unrestricted access.','teacher-access');
-  const service=billingService({stripe:stripeClient(),db:database(),priceId:process.env.STRIPE_PRICE_ID,origin:requestOrigin()});
+  const service=billingService({stripe:stripeClient(),db:await database(),priceId:process.env.STRIPE_PRICE_ID,origin:requestOrigin()});
   if(action==='checkout'){
    if(!config.enabled&&!/^([sr]k)_test_/.test(process.env.STRIPE_SECRET_KEY))throw new ApiError(503,'Membership payments are not open yet.','membership-not-enabled');
    return res.status(200).json(await service.checkout(user));

@@ -3,13 +3,13 @@ import {useAccount,store} from './account.js';
 const Context=createContext(null);
 export async function membershipRequest(action,{body,method=body?'POST':'GET'}={}){
  const headers={'Content-Type':'application/json'},token=await store.getIdToken();if(token)headers.Authorization='Bearer '+token;
- const response=await fetch('/api/billing?action='+action,{method,cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})}),value=await response.json();
+ const response=await fetch('/api/billing?action='+action,{method,cache:'no-store',headers,...(body?{body:JSON.stringify(body)}:{})}),text=await response.text();let value;try{value=JSON.parse(text);}catch{value={error:'Friprep is temporarily unavailable. Please try again in a moment.',code:'server-error'};}
  if(!response.ok){const error=Error(value.error||'Membership could not be checked.');error.code=value.code;throw error;}return value;
 }
 export function MembershipProvider({children}){
  const account=useAccount(),[state,setState]=useState({loading:true,enabled:false,tier:'none',checkoutReady:false,error:''}),ticket=useRef(0);
  const refresh=async()=>{const id=++ticket.current;setState(s=>({...s,loading:true,error:''}));try{
-  const response=await fetch('/api/billing?action=config',{cache:'no-store'}),config=await response.json();if(!response.ok)throw Error(config.error||'Membership could not be checked.');
+  const response=await fetch('/api/billing?action=config',{cache:'no-store'}),text=await response.text();let config;try{config=JSON.parse(text);}catch{config={error:'Friprep is temporarily unavailable. Please try again in a moment.'};}if(!response.ok)throw Error(config.error||'Membership could not be checked.');
   const access=account.user?await membershipRequest('status'):{tier:config.enabled?'none':'open'};
   if(id===ticket.current)setState({...config,...access,loading:false,error:''});return {...config,...access};
  }catch(error){if(id===ticket.current)setState(s=>({...s,loading:false,error:error.message}));throw error;}};
