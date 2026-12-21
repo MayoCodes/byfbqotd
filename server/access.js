@@ -3,6 +3,7 @@ import {TEACHER_EMAIL} from '../assets/account-model.js';
 import {tierFor} from '../assets/membership-model.js';
 import {readUserDocument} from './firebase.js';
 import {ApiError} from './errors.js';
+import {billingModeMatches,stripeLivemode} from './billing-mode.js';
 let cached;
 export async function membershipConfig(){
  if(cached&&cached.until>Date.now())return cached.value;
@@ -18,7 +19,7 @@ export async function accountAccess(user,config){
  if(!user)return {tier:settings.enabled?'none':'open',enabled:settings.enabled};
  if(!settings.enabled)return {tier:'open',enabled:false};
  const [bill,beta]=await Promise.all([readUserDocument(user,'friprepBilling/'+user.uid),readUserDocument(user,'friprepBetaClaims/'+user.uid)]);
- const billing=bill||{},claim=beta||{};
+ const billing=billingModeMatches(bill,stripeLivemode())?bill:{},claim=beta||{};
  return {tier:tierFor({billing,beta:claim,enabled:true}),enabled:true,billing:{status:billing.status||'inactive',active:billing.active===true,accessUntilMs:billing.accessUntilMs||0,cancelAtPeriodEnd:!!billing.cancelAtPeriodEnd}};
 }
 export async function requireStudentAccess(user,config){const access=await accountAccess(user,config);if(access.tier==='none')throw new ApiError(402,'Choose a plan to continue.','membership-required');return access;}

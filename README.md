@@ -181,6 +181,8 @@ The server checks access for `/api/content`, `/api/daily`, and `/api/billing`. Q
 
 Deployment steps:
 
+For the complete Stripe dashboard steps, required values, and test checklist, see [docs/STRIPE-SETUP.md](docs/STRIPE-SETUP.md).
+
 1. Deploy Firestore rules: `firebase deploy --only firestore:rules` (project `friprep`). The new `friprepAppConfig`, `friprepBilling`, `friprepBetaCodes`, and `friprepBetaClaims` rules must exist first, or the site cannot read its access settings.
 2. Add the Vercel environment variables from `.env.example`: `APP_URL`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (a US$10.99 monthly recurring price), `STRIPE_WEBHOOK_SECRET`, and one Firebase server credential method.
 3. Add a Stripe webhook to `https://<site>/api/stripe-webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.*`, `invoice.paid`, `invoice.payment_failed`, `invoice.payment_action_required`, and `customer.deleted`.
