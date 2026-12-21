@@ -24,6 +24,12 @@
     },
     "api/content.js": {
       "includeFiles": "{private-data/**,public/practice-tests.json}"
+    },
+    "api/billing.js": {
+      "includeFiles": "{node_modules/firebase-admin/**,node_modules/google-auth-library/**,node_modules/@vercel/oidc/**}"
+    },
+    "api/stripe-webhook.js": {
+      "includeFiles": "{node_modules/firebase-admin/**,node_modules/google-auth-library/**,node_modules/@vercel/oidc/**}"
     }
   },
   "rewrites": [

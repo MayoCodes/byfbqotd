@@ -34,7 +34,7 @@ export function createContentHandler({configFor=membershipConfig,identify=identi
    const selected=betaQuestions(data.questions,data.betaQuestionIds),ids=new Set(selected.map(q=>q.id));
    return res.status(200).json({...data,questions:params.get('purpose')==='analytics'?data.questions.map(q=>ids.has(q.id)?q:questionMetadata(q)):selected});
   }
-  const testId=params.get('test');if(testId&&!betaTestAllowed(testId))throw new ApiError(403,'Beta includes Tests 4–9. Full access unlocks this test.','full-access-required');
+  const testId=params.get('test');if(testId&&!betaTestAllowed(testId))throw new ApiError(403,'Full access unlocks this test.','full-access-required');
   const allowed=loadCatalog().filter(t=>betaTestAllowed(t.id)&&(!testId||t.id===testId)),ids=new Set(allowed.flatMap(t=>t.modules.flatMap(m=>m.questionIds)));
   return res.status(200).json({...data,questions:params.get('purpose')==='analytics'?data.questions.map(q=>ids.has(q.id)?q:questionMetadata(q)):data.questions.filter(q=>ids.has(q.id))});
  }catch(error){return sendError(res,error);}

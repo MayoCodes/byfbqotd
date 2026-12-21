@@ -12,6 +12,6 @@ export async function requireRunMembership(){
  if(!token){location.replace('/sign-in?'+new URLSearchParams({next:location.pathname+location.search}));throw Error('Sign in to open this practice test.');}
  const response=await fetch('/api/billing?action=status',{headers:{Authorization:'Bearer '+token},cache:'no-store'}),accessText=await response.text();let access;try{access=JSON.parse(accessText);}catch{access={error:'Friprep is temporarily unavailable. Please try again in a moment.'};}
  if(!response.ok)throw Error(access.error||'Your account access could not be checked.');
- if(access.tier==='none'){location.replace('/billing?'+new URLSearchParams({next:location.pathname+location.search}));throw Error('Choose beta or full access to start this test.');}
+ if(access.tier==='none'){location.replace('/billing?'+new URLSearchParams({next:location.pathname+location.search}));throw Error('Choose a plan to start this test.');}
  return access;
 }
