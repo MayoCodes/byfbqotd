@@ -2,7 +2,9 @@ import {createPublicKey,verify as verifySignature} from 'node:crypto';
 import {firebaseConfig} from '../assets/firebase-config.js';
 import {ApiError} from './errors.js';
 let admin;
-const firebase=()=>admin??=Promise.all([import('firebase-admin/app'),import('firebase-admin/auth'),import('firebase-admin/firestore')]).then(([app,auth,store])=>({...app,...auth,...store}));
+// Billing needs App credentials and Firestore only. Loading the unused Admin
+// Auth package also loads a CommonJS/ESM dependency that fails on Vercel Node 22.
+const firebase=()=>admin??=Promise.all([import('firebase-admin/app'),import('firebase-admin/firestore')]).then(([app,store])=>({...app,...store}));
 const app=(sdk,name,options)=>sdk.getApps().find(a=>a.name===name)||sdk.initializeApp({projectId:firebaseConfig.projectId,...options},name);
 
 // Verify a Firebase ID token with Google's public certificates. This uses only
