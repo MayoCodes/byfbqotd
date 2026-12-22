@@ -43,7 +43,7 @@ export class Experience {
     this.assets = new Assets(this.renderer, p => { this.loadProgress = p; });
     this.world = new SATWorld(this.renderer, this.assets, this.camera); this.world.score = this.goal;
     this.audio = new Map();
-    if (false) window.__FRIPREP_INSPECT__ = () => ({ phase: this.phase, stage: this.stage, progress: this.progress, goal: this.goal, hold: this.hold, committed: this.committed, handPose: this.world.handPose, reference: { visibleIcons: this.world.flow.first?.coinStates.filter(c => c.mesh.visible).length || 0, orbitAngle: this.world.flow.first?.angle, tunnel: this.world.flow.tunnel?.visible, clouds: this.world.flow.clouds?.group.visible }, pacing: { moving: this.pacer.moving, pending: this.pacer.pending, target: this.pacer.target } });
+    if (false) window.__FRIPREP_INSPECT__ = () => ({ phase: this.phase, stage: this.stage, progress: this.progress, goal: this.goal, hold: this.hold, committed: this.committed, handPose: this.world.handPose, reference: { visibleIcons: this.world.flow.first?.coinStates.filter(c => c.mesh.visible).length || 0, orbitAngle: this.world.flow.first?.angle, tunnel: this.world.flow.tunnel?.visible, clouds: this.world.flow.clouds?.group.visible }, pacing: { moving: this.pacer.moving, target: this.pacer.target } });
     this.bindEvents(); this.resize(); this.tick = this.tick.bind(this); this.frame = requestAnimationFrame(this.tick);
     this.ready = this.load().catch(error => { console.error(error); this.phase = 'error'; this.error = 'Unable to load the experience. Please reload.'; this.notify(); });
   }

@@ -25,11 +25,12 @@ export class ScrollPacer {
   }
   input(delta, now) {
     if (!Number.isFinite(delta) || !delta || this.stops.length < 2) return;
-    const direction = Math.sign(delta), freshGesture = now - this.lastInput > 180;
+    // Momentum tails slow down to 200+ ms gaps, so a new gesture needs a clear pause.
+    const direction = Math.sign(delta), freshGesture = now - this.lastInput > 320;
     this.lastInput = now;
     if (freshGesture) { this.energy = 0; this.armed = true; }
     if (!this.armed) return;
-    if (this.stage === 4 && this.target === .82 && direction > 0 && now < this.readingUntil) {
+    if (this.stage === 4 && this.target === .82 && direction > 0 && Number.isFinite(this.readingUntil) && now < this.readingUntil) {
       if (freshGesture) this.readingIntent = 1;
       this.armed = false; this.energy = 0; return;
     }
@@ -55,7 +56,7 @@ export class ScrollPacer {
     this.position = clamp(this.target + (offset + spring * dt) * decay, 0, 1);
     this.velocity = (this.velocity - omega * spring * dt) * decay;
     if (Math.abs(this.position - this.target) < .0006 && Math.abs(this.velocity) < .003) {
-      if (this.position !== this.target) { this.position = this.target; this.dwellUntil = now + (this.reducedMotion ? 80 : 280); }
+      if (this.position !== this.target) { this.position = this.target; this.dwellUntil = now + (this.reducedMotion ? 150 : 700); }
       this.velocity = 0;
     }
     return this.position;
