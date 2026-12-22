@@ -41,7 +41,7 @@ export async function redeemBetaCode(code){
  const uid=state.user.uid,claim=ref('friprepBetaClaims',uid);
  if(isSharedBetaCode(code)){await sdk.runTransaction(db,async tx=>{const existing=await tx.get(claim);if(existing.exists()&&existing.data().enabled)throw Error('Your account already has beta access.');tx.set(claim,{codeHash:SHARED_BETA_HASH,enabled:true,claimedAt:now()});});return;}
  const hash=await codeHash(code),source=ref('friprepBetaCodes',hash);
- await sdk.runTransaction(db,async tx=>{const [snapshot,existing]=await Promise.all([tx.get(source),tx.get(claim)]);if(existing.exists()&&existing.data().enabled)throw Error('Your account already has beta access.');const value=snapshot.data();if(!snapshot.exists()||!value.enabled||value.usedBy||value.expiresAt.toMillis()<=Date.now())throw Error('That beta code is invalid, expired, or already used. Ask your teacher for a new code.');tx.update(source,{usedBy:uid});tx.set(claim,{codeHash:hash,enabled:true,claimedAt:now()});});
+ await sdk.runTransaction(db,async tx=>{const [snapshot,existing]=await Promise.all([tx.get(source),tx.get(claim)]);if(existing.exists()&&existing.data().enabled)throw Error('Your account already has beta access.');const value=snapshot.data();if(!snapshot.exists()||!value.enabled||value.usedBy||value.expiresAt.toMillis()<=Date.now())throw Error('Invalid code');tx.update(source,{usedBy:uid});tx.set(claim,{codeHash:hash,enabled:true,claimedAt:now()});});
 }
 
 function requireTeacher(){if(!isTeacher(state.user))throw Error('Teacher access is required.');}

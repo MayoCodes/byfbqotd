@@ -8,6 +8,10 @@ html{scroll-behavior:smooth}body.question-bank-page{margin:0;min-width:320px}but
 .live-leaderboard .board-empty-icon{display:grid;place-items:center;width:58px;height:58px;border:1px solid #cdddbd;border-radius:50%;background:#e6f0da;color:#3d6a4b}
 .live-leaderboard .board-empty-icon svg{width:26px;height:26px}
 .live-leaderboard .board-empty p{margin:0;font:600 24px/1.25 Manrope,sans-serif;letter-spacing:-.5px;color:#294a35}
+.live-leaderboard .code-error-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #d9e2ce;border-radius:50%;background:#ffffff;color:#45633f;cursor:pointer;transition:background .2s,border-color .2s}
+.live-leaderboard .code-error-close:hover{background:#eef4e6;border-color:#b3c6a2}
+.live-leaderboard .code-error-close svg{width:16px;height:16px;stroke-width:2}
+.live-leaderboard.code-error-dialog{max-width:380px}
 .live-leaderboard .board-row,.daily-live .board-row{display:grid;grid-template-columns:50px 1fr auto;gap:12px;border-top:1px solid #acbf9e50;padding:14px 0;font-size:14px}
 .live-leaderboard .board-row{grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;margin:7px 0;padding:11px 14px;border:1px solid #e2e9d8;border-radius:14px;background:#ffffff;color:#2f4a36;font:500 14px/1.4 'DM Sans',sans-serif}
 .live-leaderboard .board-row>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#edf3e5;color:#6f8562;font:600 11px/1 Manrope,sans-serif}
