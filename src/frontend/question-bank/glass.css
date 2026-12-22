@@ -148,3 +148,8 @@
 
 /* Keep the connected study pages reachable on narrow screens. */
 @media(max-width:760px){.qb-header{height:auto;min-height:68px;flex-wrap:wrap;row-gap:12px;padding-top:14px;padding-bottom:10px}.qb-header nav{display:flex;order:3;flex-basis:100%;height:auto;gap:3px;justify-content:space-between;padding-top:8px;border-top:1px solid #7e98721c}.qb-header nav a{font-size:11px;padding:8px 9px;white-space:nowrap}.qb-header .qb-brand{margin-right:10px}}
+
+/* Legal notice in the footer */
+.qb-footer{flex-wrap:wrap}
+.qb-footer>.legal-note{order:9;flex:1 0 100%;display:block;width:100%;margin-top:4px;padding-top:14px;border-top:1px solid #8ba0772e;color:inherit;opacity:.9;font:400 12px/1.7 'DM Sans',Arial,sans-serif;letter-spacing:0;text-align:left}
+@media(max-width:760px){.qb-footer>.legal-note{font-size:11px;line-height:1.65}}

@@ -39,4 +39,4 @@ export function StudyHeader({active}){
  </header>;
 }
 export function StudyHero({eyebrow,line1,line2,children}){return <section className="qb-hero"><div className="qb-hero-copy"><p className="qb-eyebrow">{eyebrow}</p><h1>{line1}<br/><span>{line2}</span></h1><p className="qb-hero-description">{children}</p></div><HeroMark/></section>}
-export function StudyFooter(){return <footer className="qb-footer"><LogoLink className="qb-brand" href="/">friprep<span>®</span></LogoLink><span>Small steps. Higher places.</span><span>YOUR PRACTICE. YOUR PROGRESS.</span></footer>}
+export function StudyFooter(){return <footer className="qb-footer"><LogoLink className="qb-brand" href="/">friprep<span>®</span></LogoLink><span>Small steps. Higher places.</span><span>YOUR PRACTICE. YOUR PROGRESS.</span><small className="legal-note">SAT® is a registered trademark of the College Board. Friprep is an independent test-preparation platform and is not affiliated with, endorsed by, or sponsored by the College Board.</small></footer>}
