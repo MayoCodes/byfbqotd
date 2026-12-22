@@ -1,10 +1,10 @@
 # Turn on Friprep payments
 
-The website already has Google sign-in, beta access and a $10.99 USD monthly subscription flow. Stripe still needs your account-specific settings. Enter secret values directly in Vercel; do not send them in chat or put them in the repository.
+The website already has Google sign-in, beta access and a $8.99 USD monthly subscription flow. Stripe still needs your account-specific settings. Enter secret values directly in Vercel; do not send them in chat or put them in the repository.
 
 ## 1. Set up the monthly price in Stripe
 
-Start in Stripe's sandbox/test mode. In **Product catalog**, add a product named **Friprep Full Access**, with a **recurring** price of **$10.99 USD**, billed **monthly**. No free trial is configured by this integration.
+Start in Stripe's sandbox/test mode. In **Product catalog**, add a product named **Friprep Full Access**, with a **recurring** price of **$8.99 USD**, billed **monthly**. No free trial is configured by this integration.
 
 Copy the price ID beginning `price_`. Under **Developers → API keys**, get the secret key for that same sandbox (beginning `sk_test_`). The website uses hosted Checkout, so a publishable key is not required in its frontend.
 
@@ -52,7 +52,7 @@ Open [byfbsat → Settings → Environment Variables](https://vercel.com/da-vinc
 | --- | --- |
 | `APP_URL` | `https://www.friprep.com` |
 | `STRIPE_SECRET_KEY` | Your Stripe secret API key |
-| `STRIPE_PRICE_ID` | The monthly $10.99 USD `price_…` ID |
+| `STRIPE_PRICE_ID` | The monthly $8.99 USD `price_…` ID |
 | `STRIPE_WEBHOOK_SECRET` | The endpoint's `whsec_…` secret |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | The entire private JSON from step 4 |
 
@@ -64,7 +64,7 @@ Use a student Google account, rather than the teacher account, which already has
 
 Check all of the following:
 
-- Checkout charges $10.99 USD per month and returns to Friprep with full access.
+- Checkout charges $8.99 USD per month and returns to Friprep with full access.
 - The webhook destination records successful `2xx` deliveries, including `invoice.paid`.
 - Reloading or signing out and back in preserves full access.
 - **Manage billing** opens the customer's portal. Cancellation at period end leaves access until the displayed end date.

@@ -7,7 +7,7 @@ async function fixture(){
  const db={doc,runTransaction(fn){const pending=transaction.then(()=>fn({get:ref=>ref.get(),set:(ref,value,options)=>ref.set(value,options)}));transaction=pending.catch(()=>{});return pending;}};
  const user={uid:'student',email:'student@example.com'},calls={customers:0,checkouts:[],portals:[]};
  let subscriptions=[];
- const price={id:'price_full',active:true,type:'recurring',currency:'usd',unit_amount:1099,recurring:{interval:'month',interval_count:1,usage_type:'licensed'}};
+ const price={id:'price_full',active:true,type:'recurring',currency:'usd',unit_amount:899,recurring:{interval:'month',interval_count:1,usage_type:'licensed'}};
  const stripe={
   prices:{retrieve:async()=>price},
   customers:{create:async()=>{calls.customers++;return {id:'cus_student'};},retrieve:async()=>({id:'cus_student',metadata:{firebaseUid:user.uid}})},

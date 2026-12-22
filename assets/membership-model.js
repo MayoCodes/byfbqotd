@@ -1,5 +1,5 @@
 import {metadata} from './bank-model.js';
-export const MEMBERSHIP={amount:1099,currency:'usd',interval:'month',label:'$10.99',betaTests:[4,5,6,7,8,9],betaQuestionsPerSkill:20};
+export const MEMBERSHIP={amount:899,currency:'usd',interval:'month',label:'$8.99',betaTests:[4,5,6,7,8,9],betaQuestionsPerSkill:20};
 // One shared code lets any signed-in Google user claim the limited beta access.
 export const SHARED_BETA_CODE='SAT2027';
 export const SHARED_BETA_HASH='4a2f8b3e5675660b0c58f685fc082e4f5015e12148451695a2719850beaa9f97';
@@ -24,4 +24,4 @@ export function subscriptionEntitlement(subscription,priceId,now=Date.now()){
  const paid=typeof invoice==='object'&&invoice?.status==='paid';
  return {active:subscription?.status==='active'&&!!item&&paid&&end>now,status:subscription?.status||'inactive',subscriptionId:subscription?.id||null,priceId:item?priceId:null,accessUntilMs:end,cancelAtPeriodEnd:!!subscription?.cancel_at_period_end};
 }
-export function validMonthlyPrice(price){return !!price?.active&&price.type==='recurring'&&price.currency==='usd'&&price.unit_amount===1099&&price.recurring?.interval==='month'&&price.recurring.interval_count===1&&price.recurring.usage_type!=='metered';}
+export function validMonthlyPrice(price){return !!price?.active&&price.type==='recurring'&&price.currency==='usd'&&price.unit_amount===MEMBERSHIP.amount&&price.recurring?.interval==='month'&&price.recurring.interval_count===1&&price.recurring.usage_type!=='metered';}

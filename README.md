@@ -174,7 +174,7 @@ The shared beta code is `SAT2027` (`SHARED_BETA_CODE` in `assets/membership-mode
 Students need one of two access levels once membership is on:
 
 - **Beta access** uses a one-use teacher invitation code. It unlocks Practice Tests 4–9 (full tests and single modules) and up to 20 hard questions from each subject/domain/skill group in the question bank. The beta question set is fixed at build time from `data/beta-question-ids.json`; refreshing or changing the URL does not expand it.
-- **Full access** costs US$10.99 per month through Stripe Checkout. It unlocks the complete question bank and every practice test.
+- **Full access** costs US$8.99 per month through Stripe Checkout. It unlocks the complete question bank and every practice test.
 - The teacher account and teacher-generated guest test links stay free.
 
 The server checks access for `/api/content`, `/api/daily`, and `/api/billing`. Question text is no longer published as a static file: `node build.cjs` writes the full bank and test questions to the gitignored `private-data/` folder, and `vercel.json` rewrites `/question-bank.json` and `/practice-test-questions.json` to `/api/content`.
@@ -184,7 +184,7 @@ Deployment steps:
 For the complete Stripe dashboard steps, required values, and test checklist, see [docs/STRIPE-SETUP.md](docs/STRIPE-SETUP.md).
 
 1. Deploy Firestore rules: `firebase deploy --only firestore:rules` (project `friprep`). The new `friprepAppConfig`, `friprepBilling`, `friprepBetaCodes`, and `friprepBetaClaims` rules must exist first, or the site cannot read its access settings.
-2. Add the Vercel environment variables from `.env.example`: `APP_URL`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (a US$10.99 monthly recurring price), `STRIPE_WEBHOOK_SECRET`, and one Firebase server credential method.
+2. Add the Vercel environment variables from `.env.example`: `APP_URL`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` (a US$8.99 monthly recurring price), `STRIPE_WEBHOOK_SECRET`, and one Firebase server credential method.
 3. Add a Stripe webhook to `https://<site>/api/stripe-webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.*`, `invoice.paid`, `invoice.payment_failed`, `invoice.payment_action_required`, and `customer.deleted`.
 4. Membership is on when the `friprepAppConfig/membership` document is missing or has `enabled: true`. To keep the site open while Stripe is not ready, create `friprepAppConfig/membership` with `{ enabled: false }`.
 
