@@ -42,18 +42,18 @@ function CategoryBars({categories}){
 function AccuracyGauge({accuracy,attempted}){
  const [shown,setShown]=useState(0);
  useEffect(()=>{const timer=setTimeout(()=>setShown(accuracy||0),80);return ()=>clearTimeout(timer);},[accuracy]);
- const value=Math.max(0,Math.min(100,shown)),fraction=value/100,angle=Math.PI*(1-fraction),x=120+100*Math.cos(angle),y=120-100*Math.sin(angle),length=Math.PI*100;
+ const value=Math.max(0,Math.min(100,shown)),fraction=value/100,angle=Math.PI*(1-fraction),x=130+106*Math.cos(angle),y=130-106*Math.sin(angle),length=Math.PI*106;
  return <article className="ss-card ss-gauge-card">
   <header className="ss-card-head"><div><span className="ss-kicker">ACCURACY SCORE</span><h2>Your accuracy gauge</h2></div><a className="ss-round-link" href="/question-bank" aria-label="Practice questions"><Icon/></a></header>
+  <div className="ss-gauge-number"><strong>{accuracy==null?0:Math.round(accuracy)}</strong><span>/100</span></div>
   <div className="ss-gauge">
-   <svg viewBox="0 0 240 140" role="img" aria-label={(accuracy==null?0:Math.round(accuracy))+' out of 100 accuracy score'}>
-    <defs><linearGradient id="ss-gauge-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8fb37c"/><stop offset="1" stopColor="#234e37"/></linearGradient></defs>
-    <path d="M20 120 A100 100 0 0 1 220 120" className="ss-gauge-track"/>
-    <path d="M20 120 A100 100 0 0 1 220 120" className="ss-gauge-fill" style={{strokeDasharray:length,strokeDashoffset:length*(1-fraction)}}/>
-    <line x1="120" y1="120" x2={x} y2={y} className="ss-gauge-needle"/>
-    <circle cx={x} cy={y} r="8" className="ss-gauge-knob"/>
+   <svg viewBox="0 0 260 150" role="img" aria-label={(accuracy==null?0:Math.round(accuracy))+' out of 100 accuracy score'}>
+    <defs><linearGradient id="ss-gauge-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#b3c3a8"/><stop offset=".55" stopColor="#6fa87d"/><stop offset="1" stopColor="#2e8555"/></linearGradient></defs>
+    <path d="M24 130 A106 106 0 0 1 236 130" className="ss-gauge-track"/>
+    <path d="M24 130 A106 106 0 0 1 236 130" className="ss-gauge-fill" style={{strokeDasharray:length,strokeDashoffset:length*(1-fraction)}}/>
+    <line x1="130" y1="130" x2={x} y2={y} className="ss-gauge-needle"/>
+    <circle cx={x} cy={y} r="11" className="ss-gauge-knob"/>
    </svg>
-   <div className="ss-gauge-number"><strong>{accuracy==null?0:Math.round(accuracy)}</strong><span>/100</span></div>
   </div>
   <p className="ss-gauge-caption">{accuracy==null?'Check your first practice answer to start your score.':'Based on '+attempted+' checked question'+(attempted===1?'':'s')+'. Keep it rising.'}</p>
  </article>;
@@ -75,7 +75,7 @@ function StudyInsight({categories,accuracy,attempted}){
 function StudentDashboard({account}){
  const practice=practiceSummary(account.progress),categories=practice.categories||[],name=account.user.displayName?.split(' ')[0]||'student';
  return <div className="student-space">
-  <section className="ss-hero">
+  <section className="ss-hero ss-hero-banner">
    <div className="ss-hero-copy">
     <p className="ss-kicker">YOUR STUDY SPACE</p>
     <h1>A little focus, {name}.</h1>
@@ -87,11 +87,7 @@ function StudentDashboard({account}){
    </div>
   </section>
   <Notice>{account.error}</Notice>
-  <section className="ss-stats" aria-label="Your progress">
-   <article className="ss-stat"><span>Questions practiced</span><strong>{practice.attempted}</strong><p>Saved to your account</p></article>
-   <article className="ss-stat"><span>Accuracy</span><strong>{percent(practice.accuracy)}</strong><p>Across checked questions</p></article>
-   <a className="ss-stat ss-stat-link" href="/daily-challenge"><span>Daily challenge</span><strong>70s</strong><p>One hard English question <Icon/></p></a>
-  </section>
+  <div id="student-planner"><Countdown/></div>
   <section className="ss-card ss-performance-card">
    <header className="ss-card-head"><div><span className="ss-kicker">CATEGORY PERFORMANCE</span><h2>Practice by category</h2></div><a className="ss-pill-link" href="/question-bank">Practice bank <Icon/></a></header>
    <CategoryBars categories={categories}/>
@@ -100,7 +96,6 @@ function StudentDashboard({account}){
    <AccuracyGauge accuracy={practice.accuracy} attempted={practice.attempted}/>
    <StudyInsight categories={categories} accuracy={practice.accuracy} attempted={practice.attempted}/>
   </div>
-  <div id="student-planner"><Countdown/></div>
  </div>;
 }
 function TeacherDashboard(){const [classes,setClasses]=useState([]),[cid,setCid]=useState(''),[data,setData]=useState({members:[],assignments:[],grades:[],submissions:[]}),[title,setTitle]=useState(''),[grade,setGrade]=useState({studentId:'',assignmentId:'',score:'',total:'',feedback:''}),[codes,setCodes]=useState([]),action=useAction();const reload=async()=>{const all=await store.loadDashboard(null);setClasses(all.classes);if(cid)setData(await store.loadDashboard(cid));};useEffect(()=>{action.run(reload);},[cid]);const count=data.grades.length;return <>
