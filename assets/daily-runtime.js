@@ -204,10 +204,10 @@ function tick(){
   }
 }
 async function fetchLeaderboard(target,updateResult=false){
-  target.textContent='Loading shared rankings…';
+  target.innerHTML='<p class="board-loading">Loading shared rankings…</p>';
   try{
     const result=await callCloud('byfbLeaderboard');
-    target.innerHTML=result.rows.length?result.rows.map(row=>`<div class="board-row ${row.isYou?'you':''}"><span>#${row.rank}</span><strong>${escape(row.name)}${row.isYou?' · you':''}</strong><time>${time(row.elapsed)}</time></div>`).join(''):'<p class="board-empty">Be the first!</p>';
+    target.innerHTML=result.rows.length?result.rows.map(row=>`<div class="board-row ${row.isYou?'you':''}"><span>#${row.rank}</span><strong>${escape(row.name)}${row.isYou?' · you':''}</strong><time>${time(row.elapsed)}</time></div>`).join(''):'<div class="board-empty"><span class="board-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M9 17h6"/></svg></span><p>Be the first!</p></div>';
     if(result.ownRank && !result.rows.some(r=>r.isYou) && attempt?.correct)target.innerHTML+=`<div class="board-row you"><span>#${result.ownRank}</span><strong>${escape(attempt.name)} · you</strong><time>${time(attempt.elapsed)}</time></div>`;
     if(updateResult){const rank=document.querySelector('#own-rank');if(rank)rank.textContent=result.ownRank?'#'+result.ownRank:'—';}
   }catch(error){target.innerHTML=`<p class="error">${escape(friendly(error))}</p><button class="text-btn" id="retry-board">Retry rankings</button>`;target.querySelector('#retry-board').onclick=()=>fetchLeaderboard(target,updateResult);if(updateResult){const rank=document.querySelector('#own-rank');if(rank)rank.textContent='—';}}
