@@ -30,7 +30,8 @@ export class Experience {
     this.pacer = new ScrollPacer({ reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
     this.lastInput = performance.now(); this.time = performance.now(); this.lastNotify = 0; this.handMotion = { y: -3 };
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    // Cap the backing store so the multi-pass scene stays at a steady frame rate on HiDPI screens.
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; this.renderer.setClearColor(0, 0);
     this.renderer.autoClear = false;
     this.camera = new THREE.PerspectiveCamera(innerWidth <= 768 ? 40 : 30, innerWidth / innerHeight, .1, 30); this.camera.position.z = .5;

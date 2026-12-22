@@ -46,7 +46,7 @@ export class ScrollPacer {
     if (!this.moving) this.lastFrame = now;
     this.from = this.position; this.target = destination;
     this.readingUntil = this.stage === 4 && destination === .82 ? Infinity : 0; this.readingIntent = 0;
-    this.dwellUntil = now + (this.reducedMotion ? 100 : 680);
+    this.dwellUntil = now + (this.reducedMotion ? 100 : 520);
     // Preserve velocity when retargeting. Restarting an easing curve here was
     // responsible for the old stop/start feel on trackpads.
   }
@@ -60,7 +60,7 @@ export class ScrollPacer {
     const distance = Math.abs(this.target - this.position);
     const nearBeat = distance < Math.max(.035, Math.abs(this.target - this.from) * .2);
     if (this.pending && now >= this.dwellUntil && (!this.moving || nearBeat)) this.consume(now);
-    const omega = this.reducedMotion ? 30 : 6;
+    const omega = this.reducedMotion ? 30 : 8;
     const offset = this.position - this.target, spring = this.velocity + omega * offset, decay = Math.exp(-omega * dt);
     this.position = clamp(this.target + (offset + spring * dt) * decay, 0, 1);
     this.velocity = (this.velocity - omega * spring * dt) * decay;

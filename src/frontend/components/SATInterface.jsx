@@ -58,7 +58,7 @@ function Hold({ state, experience }) {
     onPointerDown={e => { e.preventDefault(); experience.current.startHold(); }} onPointerCancel={() => experience.current.stopHold()}
     onKeyDown={e => { if (['Space', 'Enter'].includes(e.code) && !e.repeat) { e.preventDefault(); experience.current.startHold(); } }}
     onKeyUp={() => experience.current.stopHold()} onBlur={() => experience.current.stopHold()}>
-    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" className="hold-track" /><circle ref={node => { if (experience.current) experience.current.holdRing = node; }} cx="50" cy="50" r="46" className="hold-fill" strokeDasharray="289" strokeDashoffset={289 * (1 - state.hold)} /></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" className="hold-track" /><circle ref={node => { if (experience.current) experience.current.holdRing = node; }} cx="50" cy="50" r="46" className="hold-fill" strokeDasharray="289" strokeDashoffset="289" /></svg>
     <span>{state.holding ? committing ? 'STAY' : 'KEEP' : 'PRESS'}<br />{state.holding ? committing ? 'COMMITTED' : 'HOLDING' : '& HOLD'}</span>
   </button>{committing && <span className="commit-control-label">{state.holding ? <>KEEP<br />HOLDING</> : <>HOLD<br />TO COMMIT</>}</span>}<small>{committing ? 'hold to commit' : state.holding ? 'watch the hand' : 'to test that plan'}</small></div>;
 }
@@ -100,7 +100,7 @@ export default function SATInterface({ state, experience, onRestart, onComplete 
         <button className="story-menu-toggle" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '×' : <span />}</button>
       </div>
       {menu && <div className="story-menu" role="menu">{chapters.map((label, i) => <button key={label} role="menuitem" onClick={() => navigate(i + 1)}><span>0{i + 1}</span>{label}</button>)}<button role="menuitem" onClick={onRestart}>Draw a new goal</button></div>}
-      <div className="story-progress" aria-hidden="true"><span ref={node => { if (experience.current) experience.current.progressBar = node; }} style={{ transform: `scaleX(${state.stage === 5 ? 1 : (state.stage - 1 + state.progress) / 5})` }} /></div>
+      <div className="story-progress" aria-hidden="true"><span ref={node => { if (experience.current) experience.current.progressBar = node; }} /></div>
     </>}
     {start && <div className="start-modal" role="dialog" aria-modal="true" aria-labelledby="start-title"><button className="modal-close" aria-label="Close" onClick={() => setStart(false)}>×</button><span className="eyebrow">FRIPREP</span><h2 id="start-title">Ready to<br />study?</h2><p>{state.goal} is the goal. Put some time into it today.</p><button className="primary-action" onClick={onComplete}>Let's start </button></div>}
     {autoFinish && <div className={`onboarding-exit-fade ${leaving ? 'is-leaving' : ''}`} aria-hidden="true" />}

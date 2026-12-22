@@ -122,7 +122,7 @@ export class ReferenceFlow {
       });
       if (blend > 0) {
         const charge = commitmentMotion(hold, travel, travelling, this.reducedMotion);
-        this.camera.far = 140; this.camera.updateProjectionMatrix();
+        if (this.camera.far !== 140) { this.camera.far = 140; this.camera.updateProjectionMatrix(); }
         const pose = tunnelPose(tunnelP);
         this.tunnelCameraPosition.set(0, 0, pose.z + charge.cameraOffset);
         this.tunnelCameraRotation.setFromEuler(this.tunnelCameraEuler.set(pose.rotationX, 0, pose.rotationZ));
@@ -147,7 +147,8 @@ export class ReferenceFlow {
     }
     if (stage === 5) {
       const entry = clamp((now - this.entry - 1.2) / 3.5), s = entry * entry * (3 - 2 * entry);
-      this.camera.position.set(0, 0, 0); this.camera.quaternion.identity(); this.camera.far = 65; this.camera.updateProjectionMatrix();
+      this.camera.position.set(0, 0, 0); this.camera.quaternion.identity();
+      if (this.camera.far !== 65) { this.camera.far = 65; this.camera.updateProjectionMatrix(); }
       const h = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) * 40, w = h * this.camera.aspect;
       const cover = Math.max(h, w / this.mapAspect), maxScale = Math.max(1, Math.min(5, 5 * this.mapAspect / this.camera.aspect) / 2.2);
       this.map.position.set(0, 0, -40); this.map.scale.set(cover * this.mapAspect * (1 + (maxScale - 1) * s), cover * (1 + (maxScale - 1) * s), 1); this.map.material.opacity = s;

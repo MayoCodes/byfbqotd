@@ -50,8 +50,10 @@ export class World {
     models.forEach(m => group.add(m.group));
     models.at(-1).group.traverse(o => { if (o.isMesh) o.visible = false; });
     let referenceCamera; models.at(-1).group.traverse(o => { if (o.name === 'Camera' && o.isPerspectiveCamera) referenceCamera = o; });
+    let handMesh;
+    models[0].group.traverse(o => { if (!handMesh && o.isMesh) handMesh = o; });
     const duration = Math.max(...models.map(m => m.duration));
-    return { group, models, referenceCamera, duration, uniforms, second, handMaterial, fancyMaterial };
+    return { group, models, referenceCamera, duration, uniforms, second, handMaterial, fancyMaterial, handMesh };
   }
   async enter(stage) {
     this.stage = stage;
@@ -123,10 +125,7 @@ export class World {
         this.camera.position.lerp(this.v, alpha); this.camera.quaternion.slerp(this.q, alpha);
         this.camera.position.x += pointer.x * .0005; this.camera.position.y += pointer.y * .0005;
       }
-      if (this.stage === 1 && this.stageOne) {
-        let hand; model.models[0].group.traverse(o => { if (!hand && o.isMesh) hand = o; });
-        this.stageOne.update(progress, now, dt, hand, pointer);
-      }
+      if (this.stage === 1 && this.stageOne) this.stageOne.update(progress, now, dt, model.handMesh, pointer);
     }
     if (this.stage === 3) {
       this.camera.position.set(0, 0, progress < .35 ? .19 + range(progress, 0, .35) * 1.81 : 2 + range(progress, .35, 1) * 90);
@@ -134,7 +133,8 @@ export class World {
       if (this.tunnel) { this.tunnel.position.z = 27 + range(progress, .35, 1) * 90 * .75; this.tunnel.visible = progress > .7; }
     }
     if (this.stage === 4 && this.map) {
-      this.camera.position.set(0, 0, 0); this.camera.quaternion.identity(); this.camera.far = 65; this.camera.updateProjectionMatrix();
+      this.camera.position.set(0, 0, 0); this.camera.quaternion.identity();
+      if (this.camera.far !== 65) { this.camera.far = 65; this.camera.updateProjectionMatrix(); }
       this.map.position.set(0, 0, -40);
       const worldH = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2) * 40;
       const coverScale = Math.max(worldH / 10, worldH * this.camera.aspect / (10 * this.mapAspect));
