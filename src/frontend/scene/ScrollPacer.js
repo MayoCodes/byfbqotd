@@ -12,57 +12,53 @@ export function wheelPixels(event, viewportHeight) {
   return clamp(event.deltaY * unit, -600, 600);
 }
 
-// One scroll gesture starts one guided beat. The scene then plays that beat
-// to its stop at its own pace. Extra scrolling during the beat, or momentum
-// from the same swipe, is ignored, so the story can never be rushed.
+// One scroll starts one guided beat. The scene plays that beat to its stop at
+// its own even pace (slow start, slow finish). Scrolls during the beat are
+// ignored. When the beat finishes, continued scrolling moves to the next one.
+const GLIDE_SECONDS = 1.9;            // full beat travel, scaled a little by distance
+const SETTLE_MS = 280;                // beat stop before another scroll counts
+const READING_PAUSE_MS = 4200;        // time the "We can help" line stays before advancing
+const easeInOutCubic = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
 export class ScrollPacer {
   constructor({ reducedMotion = false } = {}) { this.reducedMotion = reducedMotion; this.reset(1, 0); }
   reset(stage, now) {
-    this.stage = stage; this.readingUntil = 0; this.readingIntent = 0; this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0; this.velocity = 0;
-    this.energy = 0; this.armed = false; this.lastInput = -Infinity;
-    this.lastFrame = now; this.dwellUntil = now + (this.reducedMotion ? 0 : 120);
-    this.from = 0;
+    this.stage = stage; this.readingUntil = 0; this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0;
+    this.energy = 0; this.elapsed = 0; this.glide = 0; this.from = 0;
+    this.lastFrame = now; this.dwellUntil = now + (this.reducedMotion ? 0 : 150);
   }
   input(delta, now) {
     if (!Number.isFinite(delta) || !delta || this.stops.length < 2) return;
-    // Momentum tails slow down to 200+ ms gaps, so a new gesture needs a clear pause.
-    const direction = Math.sign(delta), freshGesture = now - this.lastInput > 320;
-    this.lastInput = now;
-    if (freshGesture) { this.energy = 0; this.armed = true; }
-    if (!this.armed) return;
-    if (this.stage === 4 && this.target === .82 && direction > 0 && Number.isFinite(this.readingUntil) && now < this.readingUntil) {
-      if (freshGesture) this.readingIntent = 1;
-      this.armed = false; this.energy = 0; return;
-    }
-    // A scroll during a beat spends the gesture without queueing another beat.
-    if (this.moving) { this.armed = false; this.energy = 0; return; }
+    const direction = Math.sign(delta);
+    if (this.moving) { this.energy = 0; return; }
+    if (this.stage === 4 && this.target === .82 && direction > 0 && now < this.readingUntil) return;
+    if (now < this.dwellUntil) return;
     this.energy += Math.abs(delta);
     if (this.energy < 16) return;
-    if (now < this.dwellUntil) return;
-    this.energy = 0; this.armed = false; this.move(direction, now);
+    this.energy = 0; this.move(direction, now);
   }
   move(direction, now) {
     const destination = direction > 0 ? this.stops.find(p => p > this.target + .001) : [...this.stops].reverse().find(p => p < this.target - .001);
     if (destination === undefined) return;
-    this.lastFrame = now; this.from = this.position; this.target = destination;
-    this.readingUntil = this.stage === 4 && destination === .82 ? Infinity : 0; this.readingIntent = 0;
+    this.from = this.position; this.target = destination; this.elapsed = 0;
+    this.glide = (this.reducedMotion ? .35 : GLIDE_SECONDS) * (.72 + .28 * Math.sqrt(Math.abs(destination - this.from)));
+    this.lastFrame = now;
   }
   update(now) {
     const dt = clamp((now - this.lastFrame) / 1000, 0, .064); this.lastFrame = now;
-    if (this.readingUntil === Infinity && Math.abs(this.position - this.target) < .012) this.readingUntil = now + 2200;
-    if (this.readingIntent && Number.isFinite(this.readingUntil) && now >= this.readingUntil) { this.readingIntent = 0; this.move(1, now); }
-    const omega = this.reducedMotion ? 30 : 6;
-    const offset = this.position - this.target, spring = this.velocity + omega * offset, decay = Math.exp(-omega * dt);
-    this.position = clamp(this.target + (offset + spring * dt) * decay, 0, 1);
-    this.velocity = (this.velocity - omega * spring * dt) * decay;
-    if (Math.abs(this.position - this.target) < .0006 && Math.abs(this.velocity) < .003) {
-      if (this.position !== this.target) { this.position = this.target; this.dwellUntil = now + (this.reducedMotion ? 150 : 700); }
-      this.velocity = 0;
+    if (this.position !== this.target) {
+      this.elapsed = Math.min(this.glide, this.elapsed + dt);
+      const t = this.elapsed / this.glide;
+      this.position = t >= 1 ? this.target : this.from + (this.target - this.from) * easeInOutCubic(t);
+      if (t >= 1) {
+        this.dwellUntil = now + (this.reducedMotion ? 80 : SETTLE_MS);
+        if (this.stage === 4 && this.target === .82) this.readingUntil = now + (this.reducedMotion ? 1200 : READING_PAUSE_MS);
+      }
     }
     return this.position;
   }
-  pause(now) { this.lastFrame = now; this.armed = false; this.readingIntent = 0; this.energy = 0; }
-  get moving() { return Math.abs(this.target - this.position) > .0005 || Math.abs(this.velocity) > .002; }
+  pause(now) { this.lastFrame = now; this.energy = 0; }
+  get moving() { return this.position !== this.target; }
 }
 
 // Keep the authored reach moving from the start, then build into the late flip.
