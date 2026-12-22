@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import ScoreDrawing from './ScoreDrawing.jsx';
 import {LogoLink} from './LogoLink.jsx';
-import { chapters, chapterLabels, storyBeat, stableStoryBeat, daysRemaining } from '../story.js';
+import { chapterLabels, storyBeat, stableStoryBeat, daysRemaining } from '../story.js';
 import { friprepStarPath } from '../brand.js';
 
 function StoryBeat({ beat, state }) {
@@ -66,7 +66,7 @@ function Hold({ state, experience }) {
 }
 
 export default function SATInterface({ state, experience, onRestart, onComplete }) {
-  const [menu, setMenu] = useState(false), [start, setStart] = useState(false), [leaving, setLeaving] = useState(false);
+  const [start, setStart] = useState(false), [leaving, setLeaving] = useState(false);
   const active = state.stage > 0;
   // After the commitment hold, the Friprep title fades out into the sign-up page.
   const autoFinish = state.stage === 5 && state.committed;
@@ -77,12 +77,11 @@ export default function SATInterface({ state, experience, onRestart, onComplete 
     return () => { clearTimeout(fade); clearTimeout(done); };
   }, [autoFinish, state.phase, onComplete]);
   useEffect(() => {
-    const show = () => setStart(true), key = e => { if (e.key === 'Escape') { setMenu(false); setStart(false); } };
+    const show = () => setStart(true), key = e => { if (e.key === 'Escape') setStart(false); };
     window.addEventListener('friprep:start', show); window.addEventListener('keydown', key);
     return () => { window.removeEventListener('friprep:start', show); window.removeEventListener('keydown', key); };
   }, []);
-  useEffect(() => { if (experience.current) experience.current.menuOpen = menu || start; }, [menu, start, experience]);
-  const navigate = n => { experience.current?.navigate(n); setMenu(false); };
+  useEffect(() => { if (experience.current) experience.current.menuOpen = start; }, [start, experience]);
   return <section id="ui-container" className={`sat-interface ${active ? 'in-story' : 'in-onboarding'} ${state.theme === 'dark' ? 'on-dark' : ''} ${state.stage === 3 && state.hold > .01 ? 'holding-gesture' : ''} ${state.stage === 5 ? 'reference-map' : ''} ${state.stage === 4 && state.progress > .6 ? 'commitment-scene' : ''} ${state.stage === 4 && state.progress > .94 ? 'commitment-ready' : ''}`} aria-label="Friprep experience controls">
     <header className="sat-header"><LogoLink as="button" className="wordmark" onSingle={()=>{}} onReplay={onRestart} aria-label="Friprep, double-click to replay from beginning"><svg className="brand-symbol" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d={friprepStarPath()} fill="currentColor" /></svg>friprep<span className="wordmark-period">.</span></LogoLink>
       {active ? <nav className="chapter-nav" aria-label="Story chapters">{chapterLabels.map((label, i) => <button key={label} className={state.stage === i + 1 ? 'active' : ''} aria-current={state.stage === i + 1 ? 'step' : undefined} onClick={() => navigate(i + 1)}><i />{label}</button>)}</nav> : <span className="header-note">SAT PREP<br />WITH FRIPREP</span>}
@@ -97,11 +96,9 @@ export default function SATInterface({ state, experience, onRestart, onComplete 
       {state.stage === 2 && <div className="days-counter" aria-hidden="true"><strong>{daysRemaining(state.progress)}</strong><span>DAYS LEFT</span></div>}
       <Hold state={state} experience={experience} />
       {state.phase === 'transition' && <div className="chapter-transition" aria-hidden="true" />}
-      <div className="story-bottom"><button className="sound-toggle" aria-label={state.audio ? 'Mute audio' : 'Enable audio'} aria-pressed={state.audio} onClick={() => experience.current.toggleAudio()}><svg viewBox="0 0 22 18"><path d={state.audio ? 'M1 9C5 1 7 17 11 9S17 1 21 9' : 'M3 9h16'} /></svg></button>
+      <div className="story-bottom">
         {state.stage < 5 && state.progress < .94 && !state.gliding && <button className="scroll-prompt" aria-label="Scroll to see what happens" onClick={() => experience.current.input(innerHeight * 1.4)}><span className="scroll-mouse" aria-hidden="true"><span className="scroll-wheel" /></span></button>}
-        <button className="story-menu-toggle" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '×' : <span />}</button>
       </div>
-      {menu && <div className="story-menu" role="menu">{chapters.map((label, i) => <button key={label} role="menuitem" onClick={() => navigate(i + 1)}><span>0{i + 1}</span>{label}</button>)}<button role="menuitem" onClick={onRestart}>Draw a new goal</button></div>}
       <div className="story-progress" aria-hidden="true"><span ref={node => { if (experience.current) experience.current.progressBar = node; }} /></div>
     </>}
     {start && <div className="start-modal" role="dialog" aria-modal="true" aria-labelledby="start-title"><button className="modal-close" aria-label="Close" onClick={() => setStart(false)}>×</button><span className="eyebrow">FRIPREP</span><h2 id="start-title">Ready to<br />study?</h2><p>{state.goal} is the goal. Put some time into it today.</p><button className="primary-action" onClick={onComplete}>Let's start </button></div>}
