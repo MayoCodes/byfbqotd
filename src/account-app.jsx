@@ -32,6 +32,46 @@ const assignmentLink=(classroom,id)=>'/assignment?'+new URLSearchParams({classro
 const timingLabel=a=>a.timingMode==='timed'?Math.round(a.timeLimitSeconds/60)+' min timed':'Untimed';
 const dateLabel=value=>value?.toDate?value.toDate().toLocaleDateString(undefined,{month:'short',day:'numeric'}):value?new Date(value+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No due date';
 function ClassroomMemberships({classroomId}){const [rooms,setRooms]=useState([]),[joining,setJoining]=useState(false),[code,setCode]=useState(''),action=useAction();useEffect(()=>{let active=true;store.joinedClassrooms().then(rows=>{if(active)setRooms(rows);}).catch(()=>{});return ()=>{active=false;};},[classroomId]);return <section className="dashboard-join"><div><h2>Your classrooms</h2><p>Choose the classroom whose work and insights you want to see.</p></div>{rooms.length>0&&<label className="account-native-label">Classroom<select value={classroomId||''} onChange={e=>action.run(()=>store.selectClassroom(e.target.value))}>{rooms.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>}<Button className="account-secondary" onPress={()=>setJoining(!joining)}>Join another classroom</Button>{joining&&<form className="join-form" onSubmit={e=>{e.preventDefault();action.run(async()=>{await store.joinClass(code);setCode('');setJoining(false);});}}><Field label="Classroom code" value={code} onChange={setCode} required/><Button type="submit" className="account-primary" isDisabled={action.busy}>Join classroom</Button></form>}<Notice>{action.error}</Notice></section>;}
+function CategoryBars({categories}){
+ const [shown,setShown]=useState(false);
+ useEffect(()=>{const timer=setTimeout(()=>setShown(true),80);return ()=>clearTimeout(timer);},[]);
+ if(!categories.length)return <div className="ss-bars-empty"><h3>Your category chart is waiting.</h3><p>Answer and check practice questions. Your accuracy for each category will rise here.</p><a className="ss-secondary" href="/question-bank">Practice a question</a></div>;
+ const colors=['#234e37','#7fa36d','#c7dcb3','#e6efdc'];
+ return <div className="ss-bars">{categories.slice(0,6).map((c,i)=>{const value=Math.max(0,Math.min(100,c.average));return <a key={c.name} className="ss-bar" href="/question-bank" title={c.name+': '+value+'% accuracy'} style={{'--bar-color':colors[i%colors.length]}}><span className="ss-bar-value">{value}%</span><span className="ss-bar-track"><span className="ss-bar-fill" style={{height:shown?value+'%':'0%'}}/></span><span className="ss-bar-label">{c.name}</span></a>;})}</div>;
+}
+function AccuracyGauge({accuracy,attempted}){
+ const [shown,setShown]=useState(0);
+ useEffect(()=>{const timer=setTimeout(()=>setShown(accuracy||0),80);return ()=>clearTimeout(timer);},[accuracy]);
+ const value=Math.max(0,Math.min(100,shown)),fraction=value/100,angle=Math.PI*(1-fraction),x=120+100*Math.cos(angle),y=120-100*Math.sin(angle),length=Math.PI*100;
+ return <article className="ss-card ss-gauge-card">
+  <header className="ss-card-head"><div><span className="ss-kicker">ACCURACY SCORE</span><h2>Your accuracy gauge</h2></div><a className="ss-round-link" href="/question-bank" aria-label="Practice questions"><Icon/></a></header>
+  <div className="ss-gauge">
+   <svg viewBox="0 0 240 140" role="img" aria-label={(accuracy==null?0:Math.round(accuracy))+' out of 100 accuracy score'}>
+    <defs><linearGradient id="ss-gauge-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#8fb37c"/><stop offset="1" stopColor="#234e37"/></linearGradient></defs>
+    <path d="M20 120 A100 100 0 0 1 220 120" className="ss-gauge-track"/>
+    <path d="M20 120 A100 100 0 0 1 220 120" className="ss-gauge-fill" style={{strokeDasharray:length,strokeDashoffset:length*(1-fraction)}}/>
+    <line x1="120" y1="120" x2={x} y2={y} className="ss-gauge-needle"/>
+    <circle cx={x} cy={y} r="8" className="ss-gauge-knob"/>
+   </svg>
+   <div className="ss-gauge-number"><strong>{accuracy==null?0:Math.round(accuracy)}</strong><span>/100</span></div>
+  </div>
+  <p className="ss-gauge-caption">{accuracy==null?'Check your first practice answer to start your score.':'Based on '+attempted+' checked question'+(attempted===1?'':'s')+'. Keep it rising.'}</p>
+ </article>;
+}
+function StudyInsight({categories,accuracy,attempted}){
+ const strongest=categories.slice().sort((a,b)=>b.average-a.average)[0],weakest=categories.slice().sort((a,b)=>a.average-b.average)[0];
+ let text;
+ if(!attempted)text='Check your first practice answer. Friprep starts your accuracy score and your category chart right away.';
+ else if(accuracy>=80)text='You are at '+accuracy+'% accuracy across '+attempted+' checked question'+(attempted===1?'':'s')+'. '+(strongest?strongest.name+' is your strongest category. ':'')+'Try a daily challenge to keep the streak going.';
+ else if(weakest)text='You are at '+accuracy+'% accuracy across '+attempted+' checked question'+(attempted===1?'':'s')+'. '+weakest.name+' is your lowest category at '+weakest.average+'%. A short focused set there will lift your score.';
+ else text='You are at '+accuracy+'% accuracy across '+attempted+' checked question'+(attempted===1?'':'s')+'. Practice tests and timed modules are ready when you are.';
+ const chips=[['Daily','#daily','Daily challenge','/daily-challenge'],['Bank','#bank','Question bank','/question-bank'],['Tests','#tests','Practice tests','/tests'],['Planner','#planner','Your focus planner','#student-planner']];
+ return <article className="ss-card ss-insight-card">
+  <header className="ss-card-head"><div><span className="ss-kicker">STUDY INSIGHT</span><h2>What to do next</h2></div><a className="ss-round-link" href="/question-bank" aria-label="Open question bank"><Icon/></a></header>
+  <p className="ss-insight-text">{text}</p>
+  <nav className="ss-chips" aria-label="Quick links">{chips.map(([short,glyph,label,href])=><a key={label} href={href} title={label} aria-label={label}><span aria-hidden="true">{short}</span></a>)}</nav>
+ </article>;
+}
 function StudentDashboard({account}){
  const practice=practiceSummary(account.progress),categories=practice.categories||[],name=account.user.displayName?.split(' ')[0]||'student';
  return <div className="student-space">
@@ -52,14 +92,15 @@ function StudentDashboard({account}){
    <article className="ss-stat"><span>Accuracy</span><strong>{percent(practice.accuracy)}</strong><p>Across checked questions</p></article>
    <a className="ss-stat ss-stat-link" href="/daily-challenge"><span>Daily challenge</span><strong>70s</strong><p>One hard English question <Icon/></p></a>
   </section>
-  <Countdown/>
-  <section className="ss-panel">
-   <div className="ss-panel-head">
-    <div><p className="ss-kicker">YOUR PROGRESS</p><h2>Practice by category</h2><p className="ss-panel-note">A clearer picture of where you are growing.</p></div>
-    <a className="ss-text-link" href="/question-bank">Practice more <Icon/></a>
-   </div>
-   {categories.length?<div className="ss-categories">{categories.map(c=><div className="ss-category" key={c.name}><div><span>{c.name}</span><strong>{c.average}%</strong></div><progress max="100" value={c.average} aria-label={c.name}/></div>)}</div>:<div className="ss-empty"><h3>Your first checked answer starts the picture.</h3><p>Practice a question and check your answer. Your accuracy by category will show here.</p><a className="ss-secondary" href="/question-bank">Open the question bank</a></div>}
+  <section className="ss-card ss-performance-card">
+   <header className="ss-card-head"><div><span className="ss-kicker">CATEGORY PERFORMANCE</span><h2>Practice by category</h2></div><a className="ss-pill-link" href="/question-bank">Practice bank <Icon/></a></header>
+   <CategoryBars categories={categories}/>
   </section>
+  <div className="ss-duo">
+   <AccuracyGauge accuracy={practice.accuracy} attempted={practice.attempted}/>
+   <StudyInsight categories={categories} accuracy={practice.accuracy} attempted={practice.attempted}/>
+  </div>
+  <div id="student-planner"><Countdown/></div>
  </div>;
 }
 function TeacherDashboard(){const [classes,setClasses]=useState([]),[cid,setCid]=useState(''),[data,setData]=useState({members:[],assignments:[],grades:[],submissions:[]}),[title,setTitle]=useState(''),[grade,setGrade]=useState({studentId:'',assignmentId:'',score:'',total:'',feedback:''}),[codes,setCodes]=useState([]),action=useAction();const reload=async()=>{const all=await store.loadDashboard(null);setClasses(all.classes);if(cid)setData(await store.loadDashboard(cid));};useEffect(()=>{action.run(reload);},[cid]);const count=data.grades.length;return <>
