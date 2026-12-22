@@ -68,7 +68,7 @@ Check all of the following:
 - The webhook destination records successful `2xx` deliveries, including `invoice.paid`.
 - Reloading or signing out and back in preserves full access.
 - **Manage billing** opens the customer's portal. Cancellation at period end leaves access until the displayed end date.
-- A beta-only account still gets only Tests 4–9 and the limited hard-question sample.
+- A beta-only account still gets only Tests 4 and 9 and the limited hard-question sample.
 
 Before going live, activate your Stripe account yourself, create the same product/price and webhook in **live mode**, and replace all test-mode Vercel values with their live-mode counterparts. Save and redeploy again. A sandbox price or webhook secret cannot be mixed with a live API key. The server keeps sandbox purchases separate from live paid access and creates a fresh billing link when someone subscribes in the new mode. Cancel sandbox subscriptions after testing.
 

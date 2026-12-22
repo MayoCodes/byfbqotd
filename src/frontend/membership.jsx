@@ -19,5 +19,5 @@ export function MembershipProvider({children}){
  return <Context.Provider value={{...state,loading:account.loading||state.forAccount!==accountKey||state.loading,refresh,account}}>{children}</Context.Provider>;
 }
 export const useMembership=()=>useContext(Context);
-export function BetaNotice(){const membership=useMembership();return membership?.tier==='beta'?<div className="beta-access-notice"><span>Beta access · Tests 4–9 and 500 out of 4,000 questions</span><a href="/billing">Unlock full access · {MEMBERSHIP.label}/month</a></div>:null;}
+export function BetaNotice(){const membership=useMembership();return membership?.tier==='beta'?<div className="beta-access-notice"><span>Beta access · Tests 4 and 9 and 500 out of 4,000 questions</span><a href="/billing">Unlock full access · {MEMBERSHIP.label}/month</a></div>:null;}
 export function UpgradeButton(){const membership=useMembership();if(!membership?.enabled||!['beta','none'].includes(membership.tier))return null;return <a className="upgrade-fab" href="/billing" aria-label={`Ready to upgrade? Unlock full access for ${MEMBERSHIP.label} per month`}><img src="/assets/friprep-mark.svg" width="28" height="28" alt=""/><span><strong>Ready to pay?</strong><small>Unlock full access · {MEMBERSHIP.label}/month</small></span></a>;}
