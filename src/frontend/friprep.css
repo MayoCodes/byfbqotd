@@ -124,6 +124,13 @@ svg.brand-symbol{display:block;width:30px;height:30px;flex-shrink:0}
 .onboarding-skip{position:fixed;z-index:40;right:32px;bottom:25px;border:1px solid #bad0bd60;border-radius:30px;background:#193a30c9;color:#fff;padding:12px 20px;font:13px Supply,Arial,sans-serif;pointer-events:auto}.story-bottom{right:210px}.onboarding-skip:focus-visible{outline:3px solid #c6ed8f;outline-offset:4px}
 .onboarding-exit-fade{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:linear-gradient(135deg,#e2e7de,#d5ded3 52%,#dce1d6);transition:opacity .9s ease}.onboarding-exit-fade.is-leaving{opacity:1;pointer-events:auto}
 
+.onboarding-audio{display:grid;place-items:center;width:47px;height:47px;padding:0;border:1px solid #244c3926;border-radius:50%;background:#ffffff66;color:inherit;pointer-events:auto;cursor:pointer;transition:background .2s,border-color .2s}
+.onboarding-audio:hover{background:#ffffffb3;border-color:#244c3955}
+.onboarding-audio svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.onboarding-audio svg path:first-child{fill:currentColor;stroke:none}
+.in-onboarding .onboarding-audio,.on-dark .onboarding-audio{background:#ffffff12;border-color:#ffffff4d}
+.in-onboarding .onboarding-audio:hover,.on-dark .onboarding-audio:hover{background:#ffffff26;border-color:#ffffff8a}
+.onboarding-audio:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .onboarding-restart{display:grid;place-items:center;width:47px;height:47px;padding:0;border:1px solid #244c3926;border-radius:50%;background:#ffffff66;color:inherit;pointer-events:auto;cursor:pointer;transition:background .2s,border-color .2s}
 .onboarding-restart:hover{background:#ffffffb3;border-color:#244c3955}
 .onboarding-restart img{display:block;width:22px;height:22px}

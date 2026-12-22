@@ -80,7 +80,7 @@ export class Experience {
       pointer(e); this.armAudio(); this.pressed = true; this.points = [];
       if (e.target === this.canvas) this.canvas.setPointerCapture(e.pointerId);
       this.dragStart = { x: e.clientX, y: e.clientY }; this.lastPointer = { ...this.dragStart };
-      if (this.phase === 'ready') this.play('drag', 'fx_loader-drag.mp3', true, .255);
+      if (this.phase === 'ready') this.play('drag', 'fx_loader-drag.mp3', true, .17);
     });
     on(window, 'pointermove', e => {
       pointer(e);
@@ -130,7 +130,7 @@ export class Experience {
   completeScore(score) {
     if (this.phase !== 'ready' || !validScore(score)) return;
     this.setGoal(score);
-    this.phase = 'reveal'; this.stop('drag'); this.play('complete', 'fx_loader.mp3', false, .8); this.notify();
+    this.phase = 'reveal'; this.stop('drag'); this.play('complete', 'fx_loader.mp3', false, .55); this.notify();
     const u = this.frost.uniforms;
     this.reveal = gsap.timeline({ onComplete: () => this.enterStage(1) });
     this.reveal.to(u.uMelt, { value: 1.2, duration: 3.5, ease: 'power2.inOut' }, 0)
@@ -150,11 +150,11 @@ export class Experience {
   }
   async navigate(stage) {
     if (this.stage === 0 || this.phase !== 'active') return;
-    this.play('click', 'fx_click.mp3', false, .5); await this.enterStage(stage);
+    this.play('click', 'fx_click.mp3', false, .35); await this.enterStage(stage);
   }
   startHold() {
     if (this.phase !== 'active' || this.progress < .95 || ![3, 4].includes(this.stage)) return;
-    this.armAudio(); this.holding = true; this.play('hold', 'fx_hold-button.mp3', false, .5);
+    this.armAudio(); this.holding = true; this.play('hold', 'fx_hold-button.mp3', false, .35);
   }
   stopHold() { this.holding = false; this.stop('hold'); }
   advance() {
@@ -167,7 +167,7 @@ export class Experience {
       ? gsap.to(this, { gestureFinish: 1, duration: .45, ease: 'power2.inOut', onComplete: () => this.enterStage(next) })
       : gsap.to(this, { commitTravel: 1, duration: 3, ease: 'none', onComplete: () => this.enterStage(next) });
   }
-  play(id, file, loop = false, volume = .5) {
+  play(id, file, loop = false, volume = .35) {
     let audio = this.audio.get(id);
     if (!audio) { audio = new Audio('/assets/onboarding/audio/' + file); audio.loop = loop; this.audio.set(id, audio); }
     audio.volume = volume;
@@ -180,7 +180,7 @@ export class Experience {
     const file = this.stage === 1 ? 'amb_stage1.mp3' : this.stage < 4 ? 'amb_stage2-3.mp3' : this.stage === 4 ? 'amb_stage4-5.mp3' : 'amb_stage5.mp3';
     if (this.ambientFile === file) { const a = this.audio.get('ambient'); if (this.enabledAudio && this.audioArmed && a?.paused) a.play().catch(() => {}); return; }
     this.stop('ambient'); this.audio.delete('ambient'); this.ambientFile = file;
-    if (this.audioArmed) this.play('ambient', file, true, .55);
+    if (this.audioArmed) this.play('ambient', file, true, .35);
   }
   toggleAudio() { this.enabledAudio = !this.enabledAudio; if (!this.enabledAudio) this.audio.forEach(a => a.pause()); else { this.audioArmed = true; this.playAmbient(); } this.notify(); }
   save() { if (!this.restarting) { try { sessionStorage.setItem('friprep:goal', String(this.goal)); } catch { /* Optional persistence. */ } } }
