@@ -87,7 +87,6 @@ function StudentDashboard({account}){
    </div>
   </section>
   <Notice>{account.error}</Notice>
-  <div id="student-planner"><Countdown/></div>
   <section className="ss-card ss-performance-card">
    <header className="ss-card-head"><div><span className="ss-kicker">CATEGORY PERFORMANCE</span><h2>Practice by category</h2></div><a className="ss-pill-link" href="/question-bank">Practice bank <Icon/></a></header>
    <CategoryBars categories={categories}/>
@@ -96,6 +95,7 @@ function StudentDashboard({account}){
    <AccuracyGauge accuracy={practice.accuracy} attempted={practice.attempted}/>
    <StudyInsight categories={categories} accuracy={practice.accuracy} attempted={practice.attempted}/>
   </div>
+  <div id="student-planner"><Countdown/></div>
  </div>;
 }
 function TeacherDashboard(){const [classes,setClasses]=useState([]),[cid,setCid]=useState(''),[data,setData]=useState({members:[],assignments:[],grades:[],submissions:[]}),[title,setTitle]=useState(''),[grade,setGrade]=useState({studentId:'',assignmentId:'',score:'',total:'',feedback:''}),[codes,setCodes]=useState([]),action=useAction();const reload=async()=>{const all=await store.loadDashboard(null);setClasses(all.classes);if(cid)setData(await store.loadDashboard(cid));};useEffect(()=>{action.run(reload);},[cid]);const count=data.grades.length;return <>
