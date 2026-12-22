@@ -21,7 +21,7 @@ export function StudyHeader({active}){
  };
  return <header className="qb-header">
   <LogoLink className="qb-brand" href="/" aria-label="Friprep home"><svg viewBox="-1.1 -1.1 2.2 2.2"><path d={friprepStarPath()} fill="currentColor"/></svg>friprep<span>®</span></LogoLink>
-  <nav aria-label="Main navigation">{[['Daily challenge','/daily-challenge'],['Question bank','/question-bank'],['Study space','/dashboard'],['Tests','/tests']].map(([label,href])=><a key={href} href={href} aria-current={active===href?'page':undefined}>{label}</a>)}</nav>
+  <nav aria-label="Main navigation">{(needsPlan?[['Daily challenge','/daily-challenge']]:[['Daily challenge','/daily-challenge'],['Question bank','/question-bank'],['Study space','/dashboard'],['Tests','/tests']]).map(([label,href])=><a key={href} href={href} aria-current={active===href?'page':undefined}>{label}</a>)}</nav>
   <div className="qb-header-account">{user?<>
    {needsPlan&&<a className="qb-choose-plan" href="/billing">Choose your plan</a>}
    <Dropdown>

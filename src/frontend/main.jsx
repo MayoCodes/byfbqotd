@@ -22,5 +22,5 @@ if(!showMobileNotice()&&!enterOnboarding()){
  document.body.classList.add('question-bank-page');
  const noGate=['/billing','/sign-in','/signin','/login','/choose-access'].includes(path);
  const Page=path==='/billing'?<MembershipPage/>:path==='/question-bank'?<QuestionBank/>:['/tests','/daily-challenge'].includes(path)?<StudyPages page={path}/>:noGate?<SignIn/>:<StudySpace/>;
- createRoot(document.getElementById('root')).render(<Boundary><MembershipProvider><MembershipGate required={!noGate}>{Page}</MembershipGate>{path!=='/billing'&&!noGate&&<UpgradeButton/>}</MembershipProvider></Boundary>);
+ createRoot(document.getElementById('root')).render(<Boundary><MembershipProvider><MembershipGate required={!noGate} allowNoPlan={path==='/daily-challenge'}>{Page}</MembershipGate>{path!=='/billing'&&!noGate&&<UpgradeButton/>}</MembershipProvider></Boundary>);
 }

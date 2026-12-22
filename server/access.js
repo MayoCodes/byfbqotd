@@ -23,3 +23,5 @@ export async function accountAccess(user,config){
  return {tier:tierFor({billing,beta:claim,enabled:true}),enabled:true,billing:{status:billing.status||'inactive',active:billing.active===true,accessUntilMs:billing.accessUntilMs||0,cancelAtPeriodEnd:!!billing.cancelAtPeriodEnd}};
 }
 export async function requireStudentAccess(user,config){const access=await accountAccess(user,config);if(access.tier==='none')throw new ApiError(402,'Choose a plan to continue.','membership-required');return access;}
+// The daily challenge stays open to every signed-in account, even before a plan is chosen.
+export function requireDailyAccess(user){if(!user?.uid)throw new ApiError(401,'Sign in with Google to continue.','sign-in-required');return {tier:'member'};}

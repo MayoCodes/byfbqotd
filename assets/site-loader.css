@@ -1,9 +1,10 @@
+@font-face{font-family:Supply;font-style:normal;font-weight:400;font-display:swap;src:url('/assets/onboarding/fonts/PPSupplySans-Regular.otf') format('opentype')}
 .friprep-loader{position:fixed;inset:0;z-index:200;display:grid;place-items:center;box-sizing:border-box;padding:32px;background:radial-gradient(ellipse at 50% 40%,#edf2e6 0,transparent 55%),linear-gradient(135deg,#e2e7de,#d5ded3 58%,#dce1d6);color:#38543f;font-family:Arial,Helvetica,sans-serif}
 .friprep-loader-content{display:flex;flex-direction:column;align-items:center;gap:22px}
 .friprep-loader-emblem{position:relative;display:grid;place-items:center;width:108px;height:108px}
 .friprep-loader-emblem img{display:block;width:51px;height:51px;opacity:.9;animation:friprep-loader-breathe 2.4s ease-in-out infinite}
 .friprep-loader-ring{position:absolute;inset:0;border:1px solid #52765324;border-top-color:#527653;border-right-color:#52765370;border-radius:50%;animation:friprep-loader-turn 1.6s linear infinite}
-.friprep-loader-wordmark{font-size:30px;font-weight:500;line-height:1;letter-spacing:-1.6px}
+.friprep-loader-wordmark{font-family:Supply,Arial,sans-serif;font-size:29px;font-weight:400;line-height:1;letter-spacing:-1.9px}
 .friprep-loader-dots{display:flex;gap:6px;height:6px;margin-top:-7px}
 .friprep-loader-dots i{width:4px;height:4px;border-radius:50%;background:#6c8b64;animation:friprep-loader-dot 1.5s ease-in-out infinite}
 .friprep-loader-dots i:nth-child(2){animation-delay:.16s}.friprep-loader-dots i:nth-child(3){animation-delay:.32s}
