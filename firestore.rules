@@ -5,7 +5,8 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
-    function owner(uid) { return accountUser() && request.auth.uid == uid && studentAccess(); }
+    // Daily challenge attempts stay open to every verified Google account, with or without a plan.
+    function owner(uid) { return accountUser() && request.auth.uid == uid; }
     function googleName() {
       return ('name' in request.auth.token && request.auth.token.name != '')
         ? request.auth.token.name : 'Reader';
