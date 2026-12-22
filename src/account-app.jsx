@@ -67,8 +67,11 @@ function StudyInsight({categories,accuracy,attempted}){
  else text='You are at '+accuracy+'% accuracy across '+attempted+' checked question'+(attempted===1?'':'s')+'. Practice tests and timed modules are ready when you are.';
  const chips=[['Daily','#daily','Daily challenge','/daily-challenge'],['Bank','#bank','Question bank','/question-bank'],['Tests','#tests','Practice tests','/tests'],['Planner','#planner','Your focus planner','#student-planner']];
  return <article className="ss-card ss-insight-card">
-  <header className="ss-card-head"><div><span className="ss-kicker">STUDY INSIGHT</span><h2>What to do next</h2></div><a className="ss-round-link" href="/question-bank" aria-label="Open question bank"><Icon/></a></header>
+  <p className="ss-kicker">STUDY INSIGHT</p>
+  <span className="ss-orb" aria-hidden="true"/>
+  <h2>What to do next</h2>
   <p className="ss-insight-text">{text}</p>
+  <a className="ss-cta" href="/question-bank">Practice questions <Icon/></a>
   <nav className="ss-chips" aria-label="Quick links">{chips.map(([short,glyph,label,href])=><a key={label} href={href} title={label} aria-label={label}><span aria-hidden="true">{short}</span></a>)}</nav>
  </article>;
 }
@@ -87,15 +90,15 @@ function StudentDashboard({account}){
    </div>
   </section>
   <Notice>{account.error}</Notice>
-  <section className="ss-card ss-performance-card">
-   <header className="ss-card-head"><div><span className="ss-kicker">CATEGORY PERFORMANCE</span><h2>Practice by category</h2></div><a className="ss-pill-link" href="/question-bank">Practice bank <Icon/></a></header>
-   <CategoryBars categories={categories}/>
-  </section>
-  <div className="ss-duo">
+  <div className="ss-bento">
+   <section className="ss-card ss-performance-card">
+    <header className="ss-card-head"><div><span className="ss-kicker">CATEGORY PERFORMANCE</span><h2>Practice by category</h2></div><a className="ss-pill-link" href="/question-bank">Practice bank <Icon/></a></header>
+    <CategoryBars categories={categories}/>
+   </section>
    <AccuracyGauge accuracy={practice.accuracy} attempted={practice.attempted}/>
    <StudyInsight categories={categories} accuracy={practice.accuracy} attempted={practice.attempted}/>
+   <div id="student-planner" className="ss-planner-slot"><Countdown/></div>
   </div>
-  <div id="student-planner"><Countdown/></div>
  </div>;
 }
 function TeacherDashboard(){const [classes,setClasses]=useState([]),[cid,setCid]=useState(''),[data,setData]=useState({members:[],assignments:[],grades:[],submissions:[]}),[title,setTitle]=useState(''),[grade,setGrade]=useState({studentId:'',assignmentId:'',score:'',total:'',feedback:''}),[codes,setCodes]=useState([]),action=useAction();const reload=async()=>{const all=await store.loadDashboard(null);setClasses(all.classes);if(cid)setData(await store.loadDashboard(cid));};useEffect(()=>{action.run(reload);},[cid]);const count=data.grades.length;return <>
