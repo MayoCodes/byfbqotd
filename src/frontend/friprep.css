@@ -145,7 +145,9 @@ svg.brand-symbol{display:block;width:30px;height:30px;flex-shrink:0}
 .sat-interface .story-eyebrow,.sat-interface .story-note{color:#0b2f1e;text-shadow:0 1px 1px #fbfff1f5,0 0 9px #fbfff1f0}
 .sat-interface.on-dark .story-eyebrow,.sat-interface.on-dark .story-note{color:#fffdf0;text-shadow:0 1px 2px #06170fe6,0 0 10px #06170fe0}
 .sat-interface.in-story .chapter-nav button{font-size:11px;opacity:1}
-/* Animated mouse-wheel scroll hint. */
+/* Animated mouse-wheel scroll hint, centred on the viewport. */
+.scroll-prompt{position:fixed;left:50%;right:auto;bottom:26px;transform:translateX(-50%)}
+@media(max-width:768px){.scroll-prompt{bottom:22px}}
 .sat-interface.in-story .scroll-prompt{padding:10px 14px}
 .sat-interface.in-story .scroll-prompt:before{display:none}
 .scroll-mouse{display:block;position:relative;width:26px;height:42px;border:2px solid currentColor;border-radius:14px;opacity:.9}

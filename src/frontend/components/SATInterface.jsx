@@ -28,11 +28,13 @@ function StoryCopy({ state }) {
   const [next, setNext] = useState(() => storyBeat(state.stage, state.progress, state.goal));
   const [beat, setBeat] = useState(next);
   useEffect(() => {
+    // Wait until the scene glide stops, so each text beat lands on its own stop.
+    if (state.gliding) return;
     setNext(previous => {
       const candidate = stableStoryBeat(state.stage, state.progress, state.goal, previous.id);
       return candidate.id === previous.id ? previous : candidate;
     });
-  }, [state.stage, state.progress, state.goal]);
+  }, [state.stage, state.progress, state.goal, state.gliding]);
   useEffect(() => {
     if (next.id === beat.id) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

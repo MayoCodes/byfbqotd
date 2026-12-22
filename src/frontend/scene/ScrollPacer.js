@@ -48,7 +48,7 @@ export class ScrollPacer {
   }
   update(now) {
     const dt = clamp((now - this.lastFrame) / 1000, 0, .064); this.lastFrame = now;
-    if (this.readingUntil === Infinity && Math.abs(this.position - this.target) < .012) this.readingUntil = now + 850;
+    if (this.readingUntil === Infinity && Math.abs(this.position - this.target) < .012) this.readingUntil = now + 2200;
     if (this.readingIntent && Number.isFinite(this.readingUntil) && now >= this.readingUntil) { this.readingIntent = 0; this.move(1, now); }
     const omega = this.reducedMotion ? 30 : 6;
     const offset = this.position - this.target, spring = this.velocity + omega * offset, decay = Math.exp(-omega * dt);
