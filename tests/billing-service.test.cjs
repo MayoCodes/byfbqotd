@@ -22,7 +22,7 @@ async function fixture(){
 test('checkout validates the monthly price, binds the student and reuses an open session',async()=>{
  const f=await fixture(),first=await f.service.checkout(f.user),second=await f.service.checkout(f.user);
  assert.equal(first.url,second.url);assert.equal(f.calls.customers,1);assert.equal(f.calls.checkouts.length,1);
- const {params,options}=f.calls.checkouts[0];assert.equal(params.mode,'subscription');assert.deepEqual(params.allowed_payment_method_types,['card']);assert.equal('payment_method_types' in params,false);assert.equal(params.client_reference_id,f.user.uid);assert.equal(params.customer,'cus_student');assert.deepEqual(params.line_items,[{price:'price_full',quantity:1}]);assert.equal(params.success_url,'https://www.friprep.com/billing?session_id={CHECKOUT_SESSION_ID}');assert.ok(options.idempotencyKey);
+ const {params,options}=f.calls.checkouts[0];assert.equal(params.mode,'subscription');assert.equal('allowed_payment_method_types' in params,false);assert.equal('payment_method_types' in params,false);assert.equal('managed_payments' in params,false);assert.equal(params.client_reference_id,f.user.uid);assert.equal(params.customer,'cus_student');assert.deepEqual(params.line_items,[{price:'price_full',quantity:1}]);assert.equal(params.success_url,'https://www.friprep.com/billing?session_id={CHECKOUT_SESSION_ID}');assert.ok(options.idempotencyKey);
 });
 test('an incorrect price never creates a customer or checkout',async()=>{
  const f=await fixture();f.price.unit_amount=1199;await assert.rejects(()=>f.service.checkout(f.user),{code:'invalid-membership-price'});assert.equal(f.calls.customers,0);assert.equal(f.calls.checkouts.length,0);

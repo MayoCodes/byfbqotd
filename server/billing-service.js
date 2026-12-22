@@ -25,7 +25,7 @@ export function billingService({stripe,db,priceId,origin,livemode=false,now=()=>
   if(saved?.checkoutSessionId){const session=await stripe.checkout.sessions.retrieve(saved.checkoutSessionId);if(session.status==='open'&&session.expires_at*1000>now())return {url:session.url};}
   const operation=randomUUID();await db.runTransaction(async tx=>{const value=(await tx.get(target)).data();if(value?.checkoutLockUntilMs>now())throw new ApiError(409,'Checkout is opening. Please try again in a moment.','checkout-in-progress');tx.set(target,{checkoutOperation:operation,checkoutLockUntilMs:now()+60000},{merge:true});});
   try{
-   const session=await stripe.checkout.sessions.create({mode:'subscription',customer:cus,client_reference_id:user.uid,line_items:[{price:priceId,quantity:1}],allowed_payment_method_types:['card'],subscription_data:{metadata:{firebaseUid:user.uid,app:'friprep'}},metadata:{firebaseUid:user.uid,app:'friprep'},success_url:origin+'/billing?session_id={CHECKOUT_SESSION_ID}',cancel_url:origin+'/billing?canceled=1'},{idempotencyKey:'friprep-checkout-'+operation});
+   const session=await stripe.checkout.sessions.create({mode:'subscription',customer:cus,client_reference_id:user.uid,line_items:[{price:priceId,quantity:1}],subscription_data:{metadata:{firebaseUid:user.uid,app:'friprep'}},metadata:{firebaseUid:user.uid,app:'friprep'},success_url:origin+'/billing?session_id={CHECKOUT_SESSION_ID}',cancel_url:origin+'/billing?canceled=1'},{idempotencyKey:'friprep-checkout-'+operation});
    await target.set({checkoutSessionId:session.id,checkoutLockUntilMs:0},{merge:true});return {url:session.url};
   }catch(error){await target.set({checkoutLockUntilMs:0},{merge:true});throw error;}
  }
