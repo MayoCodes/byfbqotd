@@ -207,7 +207,7 @@ async function fetchLeaderboard(target,updateResult=false){
   target.textContent='Loading shared rankings…';
   try{
     const result=await callCloud('byfbLeaderboard');
-    target.innerHTML=result.rows.length?result.rows.map(row=>`<div class="board-row ${row.isYou?'you':''}"><span>#${row.rank}</span><strong>${escape(row.name)}${row.isYou?' · you':''}</strong><time>${time(row.elapsed)}</time></div>`).join(''):'<div class="answer-box"><h3>A place for your name.</h3><p>No correct answers yet. Be the first.</p></div>';
+    target.innerHTML=result.rows.length?result.rows.map(row=>`<div class="board-row ${row.isYou?'you':''}"><span>#${row.rank}</span><strong>${escape(row.name)}${row.isYou?' · you':''}</strong><time>${time(row.elapsed)}</time></div>`).join(''):'<p class="board-empty">Be the first!</p>';
     if(result.ownRank && !result.rows.some(r=>r.isYou) && attempt?.correct)target.innerHTML+=`<div class="board-row you"><span>#${result.ownRank}</span><strong>${escape(attempt.name)} · you</strong><time>${time(attempt.elapsed)}</time></div>`;
     if(updateResult){const rank=document.querySelector('#own-rank');if(rank)rank.textContent=result.ownRank?'#'+result.ownRank:'—';}
   }catch(error){target.innerHTML=`<p class="error">${escape(friendly(error))}</p><button class="text-btn" id="retry-board">Retry rankings</button>`;target.querySelector('#retry-board').onclick=()=>fetchLeaderboard(target,updateResult);if(updateResult){const rank=document.querySelector('#own-rank');if(rank)rank.textContent='—';}}
