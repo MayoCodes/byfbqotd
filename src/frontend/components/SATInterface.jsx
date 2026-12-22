@@ -96,7 +96,7 @@ export default function SATInterface({ state, experience, onRestart, onComplete 
       <Hold state={state} experience={experience} />
       {state.phase === 'transition' && <div className="chapter-transition" aria-hidden="true" />}
       <div className="story-bottom"><button className="sound-toggle" aria-label={state.audio ? 'Mute audio' : 'Enable audio'} aria-pressed={state.audio} onClick={() => experience.current.toggleAudio()}><svg viewBox="0 0 22 18"><path d={state.audio ? 'M1 9C5 1 7 17 11 9S17 1 21 9' : 'M3 9h16'} /></svg></button>
-        {state.stage < 5 && state.progress < .94 && <button className="scroll-prompt" onClick={() => experience.current.input(innerHeight * 1.4)}><span className="scroll-bead" />SCROLL TO SEE WHAT HAPPENS<span>↓</span></button>}
+        {state.stage < 5 && state.progress < .94 && <button className="scroll-prompt" aria-label="Scroll to see what happens" onClick={() => experience.current.input(innerHeight * 1.4)}><span className="scroll-mouse" aria-hidden="true"><span className="scroll-wheel" /></span></button>}
         <button className="story-menu-toggle" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? '×' : <span />}</button>
       </div>
       {menu && <div className="story-menu" role="menu">{chapters.map((label, i) => <button key={label} role="menuitem" onClick={() => navigate(i + 1)}><span>0{i + 1}</span>{label}</button>)}<button role="menuitem" onClick={onRestart}>Draw a new goal</button></div>}
