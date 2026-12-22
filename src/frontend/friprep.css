@@ -80,13 +80,10 @@
 @media(max-width:768px){.reference-map:before{background:linear-gradient(180deg,#f8fcf2f2 0%,#f8fcf2dd 40%,#f8fcf240 70%,#f8fcf200 100%)}}
 .commitment-scene:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#06170f66 0%,#06170f99 100%)}
 /* Keep the reference scenes visible; improve contrast locally behind the copy. */
-.story-copy{isolation:isolate;color:#123b28}
+.story-copy{isolation:isolate;color:#0b2f1e}
 .on-dark .story-copy{color:#fffbed}
-.story-copy:before{content:'';position:absolute;inset:-25px -35px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 35% 50%,#f9fdebde 0%,#f9fdeb99 46%,#f9fdeb00 75%)}
-.align-center.story-copy:before{background:radial-gradient(ellipse at center,#f9fdebc9 0%,#f9fdeb80 46%,#f9fdeb00 76%)}
-.on-dark .story-copy:before{background:radial-gradient(ellipse at center,#06180fd9 0%,#06180f9e 48%,#06180f00 78%)}
-.story-copy h1{text-shadow:0 2px 20px #fafff13d}
-.on-dark .story-copy h1{text-shadow:0 3px 24px #0009}
+.story-copy h1{text-shadow:0 1px 2px #fbfff1cc,0 2px 18px #fbfff1d9}
+.on-dark .story-copy h1{text-shadow:0 1px 3px #06170fcc,0 3px 22px #06170fe0}
 .story-note{opacity:1;color:#123b28;background:#fbfff1ed;border:1px solid #244c391a;padding:11px 15px;border-radius:11px;font-weight:500;line-height:1.65}
 .on-dark .story-note{color:#fffbed;background:#091e17ed;border-color:#e8f3d52b}
 .story-eyebrow{opacity:1;font-size:10px;color:inherit;display:inline-block;background:#fbfff1e6;border-radius:20px;padding:6px 10px}
@@ -113,7 +110,7 @@
 @media(prefers-reduced-motion:reduce){.commitment-hold .commit-halo{display:none}}
 /* The original last hold: a centered control on the small, dark tunnel. */
 .sat-interface.commitment-ready:before{background:none}
-.commitment-ready .stage-copy-4{opacity:0;filter:blur(6px);transition:opacity .4s ease,filter .4s ease}
+.commitment-ready .stage-copy-4{opacity:0;transition:opacity .4s ease}
 .commitment-hold{top:50%;bottom:auto;width:88px;transform:translate(-50%,-50%)}
 .commitment-hold>p,.commitment-hold>small,.commitment-hold>button>span{display:none}
 .commitment-hold>button{width:88px;height:88px;transform:none;background:radial-gradient(circle,#fff0 0% 24%,#fff 48%,#ffffffeb 62%,#ffffff52 82%,#fff0 100%);box-shadow:0 0 34px 12px #ffffff8c,0 0 90px 40px #ffffff3d;transition:none}
@@ -145,15 +142,9 @@ svg.brand-symbol{display:block;width:30px;height:30px;flex-shrink:0}
 .sat-interface .story-eyebrow,.sat-interface .story-note{position:relative;isolation:isolate;opacity:1;color:#123b28;text-shadow:0 1px 0 #fffef6}
 .sat-interface .story-eyebrow{font-size:12px;font-weight:600;line-height:1.7;letter-spacing:.11em}
 .sat-interface .story-note{font-size:17px;line-height:1.7;font-weight:500;max-width:520px}
-.story-eyebrow:before,.story-note:before{content:'';position:absolute;inset:-7px -14px;z-index:-1;background:#f6faeff5;filter:blur(8px);pointer-events:none}
-.sat-interface.on-dark .story-eyebrow,.sat-interface.on-dark .story-note{color:#fffdf0;text-shadow:0 1px 2px #06170f}
-.on-dark .story-eyebrow:before,.on-dark .story-note:before{background:#091e17f5}
-
-.sat-interface.in-story .scroll-prompt{font-size:11px;line-height:1.6;font-weight:600;isolation:isolate}
-.sat-interface.in-story .scroll-prompt:before,.sat-interface.in-story .chapter-nav:before{content:'';position:absolute;inset:-5px -12px;z-index:-1;background:#f6faefe8;filter:blur(9px);pointer-events:none}
-.sat-interface.in-story .chapter-nav{isolation:isolate}
+.sat-interface .story-eyebrow,.sat-interface .story-note{color:#0b2f1e;text-shadow:0 1px 1px #fbfff1f5,0 0 9px #fbfff1f0}
+.sat-interface.on-dark .story-eyebrow,.sat-interface.on-dark .story-note{color:#fffdf0;text-shadow:0 1px 2px #06170fe6,0 0 10px #06170fe0}
 .sat-interface.in-story .chapter-nav button{font-size:11px;opacity:1}
-.sat-interface.on-dark .scroll-prompt:before,.sat-interface.on-dark .chapter-nav:before{background:#091e17e8}
 /* Animated mouse-wheel scroll hint. */
 .sat-interface.in-story .scroll-prompt{padding:10px 14px}
 .sat-interface.in-story .scroll-prompt:before{display:none}

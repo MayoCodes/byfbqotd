@@ -12,62 +12,55 @@ export function wheelPixels(event, viewportHeight) {
   return clamp(event.deltaY * unit, -600, 600);
 }
 
-// A gesture starts a guided beat. Continued scrolling blends into the next one;
-// letting go finishes only the requested beat, rather than autoplaying the story.
+// One scroll gesture starts one guided beat. The scene then plays that beat
+// to its stop at its own pace. Extra scrolling during the beat, or momentum
+// from the same swipe, is ignored, so the story can never be rushed.
 export class ScrollPacer {
   constructor({ reducedMotion = false } = {}) { this.reducedMotion = reducedMotion; this.reset(1, 0); }
   reset(stage, now) {
     this.stage = stage; this.readingUntil = 0; this.readingIntent = 0; this.stops = stops[stage] || stops[1]; this.position = 0; this.target = 0; this.velocity = 0;
-    this.pending = 0; this.energy = 0; this.lastInput = -Infinity; this.lastDirection = 0;
-    this.lastFrame = now; this.dwellUntil = now + (this.reducedMotion ? 0 : 180);
-    this.pendingUntil = 0; this.from = 0;
+    this.energy = 0; this.armed = false; this.lastInput = -Infinity;
+    this.lastFrame = now; this.dwellUntil = now + (this.reducedMotion ? 0 : 120);
+    this.from = 0;
   }
   input(delta, now) {
     if (!Number.isFinite(delta) || !delta || this.stops.length < 2) return;
-    const direction = Math.sign(delta), reversed = this.lastDirection && direction !== this.lastDirection, freshGesture = now - this.lastInput > 220;
-    if (now - this.lastInput > 200 || reversed) this.energy = 0;
-    this.lastInput = now; this.lastDirection = direction;
+    const direction = Math.sign(delta), freshGesture = now - this.lastInput > 180;
+    this.lastInput = now;
+    if (freshGesture) { this.energy = 0; this.armed = true; }
+    if (!this.armed) return;
     if (this.stage === 4 && this.target === .82 && direction > 0 && now < this.readingUntil) {
       if (freshGesture) this.readingIntent = 1;
-      this.pending = 0; this.energy = 0; return;
+      this.armed = false; this.energy = 0; return;
     }
+    // A scroll during a beat spends the gesture without queueing another beat.
+    if (this.moving) { this.armed = false; this.energy = 0; return; }
     this.energy += Math.abs(delta);
     if (this.energy < 16) return;
-    this.energy = 0;
-    this.pending = direction; this.pendingUntil = now + 950;
-    if (reversed) { this.pending = 0; this.move(direction, now, true); }
-    else if (!this.moving && now >= this.dwellUntil) this.consume(now);
+    if (now < this.dwellUntil) return;
+    this.energy = 0; this.armed = false; this.move(direction, now);
   }
-  consume(now) { const direction = this.pending; this.pending = 0; if (direction) this.move(direction, now); }
-  move(direction, now, reversed = false) {
-    const base = reversed ? this.position : this.target;
-    const destination = direction > 0 ? this.stops.find(p => p > base + .001) : [...this.stops].reverse().find(p => p < base - .001);
+  move(direction, now) {
+    const destination = direction > 0 ? this.stops.find(p => p > this.target + .001) : [...this.stops].reverse().find(p => p < this.target - .001);
     if (destination === undefined) return;
-    if (!this.moving) this.lastFrame = now;
-    this.from = this.position; this.target = destination;
+    this.lastFrame = now; this.from = this.position; this.target = destination;
     this.readingUntil = this.stage === 4 && destination === .82 ? Infinity : 0; this.readingIntent = 0;
-    this.dwellUntil = now + (this.reducedMotion ? 100 : 520);
-    // Preserve velocity when retargeting. Restarting an easing curve here was
-    // responsible for the old stop/start feel on trackpads.
   }
   update(now) {
     const dt = clamp((now - this.lastFrame) / 1000, 0, .064); this.lastFrame = now;
-    if (this.readingUntil === Infinity && Math.abs(this.position - this.target) < .012) {
-      this.readingUntil = now + 850; this.pending = 0;
-    }
-    if (this.readingIntent && Number.isFinite(this.readingUntil) && now >= this.readingUntil) this.move(1, now);
-    if (this.pending && now > this.pendingUntil) this.pending = 0;
-    const distance = Math.abs(this.target - this.position);
-    const nearBeat = distance < Math.max(.035, Math.abs(this.target - this.from) * .2);
-    if (this.pending && now >= this.dwellUntil && (!this.moving || nearBeat)) this.consume(now);
-    const omega = this.reducedMotion ? 30 : 8;
+    if (this.readingUntil === Infinity && Math.abs(this.position - this.target) < .012) this.readingUntil = now + 850;
+    if (this.readingIntent && Number.isFinite(this.readingUntil) && now >= this.readingUntil) { this.readingIntent = 0; this.move(1, now); }
+    const omega = this.reducedMotion ? 30 : 6;
     const offset = this.position - this.target, spring = this.velocity + omega * offset, decay = Math.exp(-omega * dt);
     this.position = clamp(this.target + (offset + spring * dt) * decay, 0, 1);
     this.velocity = (this.velocity - omega * spring * dt) * decay;
-    if (Math.abs(this.position - this.target) < .0006 && Math.abs(this.velocity) < .003) { this.position = this.target; this.velocity = 0; }
+    if (Math.abs(this.position - this.target) < .0006 && Math.abs(this.velocity) < .003) {
+      if (this.position !== this.target) { this.position = this.target; this.dwellUntil = now + (this.reducedMotion ? 80 : 280); }
+      this.velocity = 0;
+    }
     return this.position;
   }
-  pause(now) { this.lastFrame = now; this.pending = 0; this.readingIntent = 0; this.energy = 0; }
+  pause(now) { this.lastFrame = now; this.armed = false; this.readingIntent = 0; this.energy = 0; }
   get moving() { return Math.abs(this.target - this.position) > .0005 || Math.abs(this.velocity) > .002; }
 }
 
