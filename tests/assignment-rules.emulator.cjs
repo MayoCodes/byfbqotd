@@ -136,3 +136,26 @@ test('legacy inactive profiles work without migration, while anonymous users and
  await assertFails(getDocs(collection(legacy,'friprepActivationCodes')));
  await assertFails(setDoc(doc(legacy,'friprepActivationClaims','legacy-inactive'),{codeHash:'a'.repeat(64),activatedAt:serverTimestamp()}));
 });
+
+test('beta access redeems without a subscription while paid records stay server-only',async()=>{
+ const uid='membership-beta',email='beta@example.test',beta=env.authenticatedContext(uid,auth(email)).firestore();
+ const config=async enabled=>env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'friprepAppConfig','membership'),{enabled}));
+ await config(true);
+ try{
+  await assertSucceeds(setDoc(doc(beta,'friprepUsers',uid),{name:'Beta student',email,mode:null,classroomId:null,createdAt:serverTimestamp()}));
+  const focus=doc(beta,'friprepUsers',uid,'planner','2026-12-21'),value={label:'Hard reading questions',updatedAt:serverTimestamp()};
+  await assertFails(setDoc(focus,value));
+  const {SHARED_BETA_HASH}=await import('../assets/membership-model.js'),claim=doc(beta,'friprepBetaClaims',uid);
+  await assertFails(setDoc(claim,{codeHash:'a'.repeat(64),enabled:true,claimedAt:serverTimestamp()}));
+  await assertSucceeds(setDoc(claim,{codeHash:SHARED_BETA_HASH,enabled:true,claimedAt:serverTimestamp()}));
+  await assertSucceeds(setDoc(focus,value));
+  await assertFails(setDoc(doc(beta,'friprepBetaClaims','someone-else'),{codeHash:SHARED_BETA_HASH,enabled:true,claimedAt:serverTimestamp()}));
+  await assertFails(setDoc(doc(beta,'friprepBilling',uid),{active:true,livemode:true,accessUntilMs:Date.now()+86400000}));
+  await assertSucceeds(updateDoc(doc(teacher,'friprepBetaClaims',uid),{enabled:false}));
+  await assertFails(setDoc(focus,{...value,label:'Revoked beta'}));
+  await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'friprepBilling',uid),{active:true,livemode:true,accessUntilMs:Date.now()+86400000}));
+  await assertSucceeds(setDoc(focus,value));
+  await env.withSecurityRulesDisabled(ctx=>updateDoc(doc(ctx.firestore(),'friprepBilling',uid),{accessUntilMs:Date.now()-60000}));
+  await assertFails(setDoc(focus,value));
+ }finally{await config(false);}
+});
